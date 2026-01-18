@@ -28,7 +28,7 @@ export default function LoginPage() {
     // Mock authentication
     setIsAuthenticated(true);
     setCurrentUser(email);
-    navigate('/wizard');
+    navigate('/dashboard');
   };
 
   return (

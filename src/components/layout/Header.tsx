@@ -1,12 +1,13 @@
 import { Logo } from './Logo';
 import { Button } from '@/components/ui/button';
-import { LogOut, User } from 'lucide-react';
+import { LogOut, User, LayoutDashboard, Users, Building2, FileText, Settings } from 'lucide-react';
 import { useWizard } from '@/contexts/WizardContext';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 
 export function Header() {
   const { currentUser, setIsAuthenticated, setCurrentUser } = useWizard();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const handleLogout = () => {
     setIsAuthenticated(false);
@@ -14,13 +15,35 @@ export function Header() {
     navigate('/');
   };
 
+  const navItems = [
+    { path: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+    { path: '/employees', label: 'Mitarbeiter', icon: Users },
+    { path: '/job-architecture', label: 'Jobarchitektur', icon: Building2 },
+    { path: '/reports', label: 'Reports', icon: FileText },
+  ];
+
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border bg-card card-shadow">
       <div className="flex h-16 items-center justify-between px-6">
-        <Logo />
-        <h1 className="text-lg font-semibold text-foreground">
-          PayEquity Compliance Manager
-        </h1>
+        <div className="flex items-center gap-6">
+          <Logo />
+          {currentUser && (
+            <nav className="hidden md:flex items-center gap-1">
+              {navItems.map((item) => (
+                <Button
+                  key={item.path}
+                  variant={location.pathname === item.path ? 'secondary' : 'ghost'}
+                  size="sm"
+                  onClick={() => navigate(item.path)}
+                  className="gap-2"
+                >
+                  <item.icon className="h-4 w-4" />
+                  {item.label}
+                </Button>
+              ))}
+            </nav>
+          )}
+        </div>
         <div className="flex items-center gap-4">
           {currentUser && (
             <>

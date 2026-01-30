@@ -322,14 +322,14 @@ export default function EmployeesPage() {
                       <div className="space-y-2">
                         <Label htmlFor="manager">Manager</Label>
                         <Select
-                          value={newEmployee.manager}
-                          onValueChange={(val) => setNewEmployee({ ...newEmployee, manager: val })}
+                          value={newEmployee.manager || 'none'}
+                          onValueChange={(val) => setNewEmployee({ ...newEmployee, manager: val === 'none' ? '' : val })}
                         >
                           <SelectTrigger>
                             <SelectValue placeholder="Optional" />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="">Kein Manager</SelectItem>
+                            <SelectItem value="none">Kein Manager</SelectItem>
                             {availableManagers.map((mgr) => (
                               <SelectItem key={mgr.id} value={mgr.name}>{mgr.name}</SelectItem>
                             ))}

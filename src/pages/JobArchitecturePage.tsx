@@ -17,70 +17,16 @@ import { Progress } from '@/components/ui/progress';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { useWizard } from '@/contexts/WizardContext';
 import { 
+  CriteriaDimension, DimensionEvaluation, defaultCriteriaDimensions, dimensionColors 
+} from '@/types/criteria';
+import { SubCriteriaEditor } from '@/components/job-architecture/SubCriteriaEditor';
+import { CriteriaLevelEditor } from '@/components/job-architecture/CriteriaLevelEditor';
+import { ProfileExportShare } from '@/components/job-architecture/ProfileExportShare';
+import { 
   ArrowLeft, Building2, Users, Layers, Edit, ChevronRight, Plus, Pencil, Trash2,
   AlertTriangle, CheckCircle2, ArrowUpDown, Euro, Target, FileText,
-  ChevronUp, ChevronDown, HelpCircle, Brain, Dumbbell, Shield, Factory, Info, Save
+  ChevronUp, ChevronDown, Brain, Dumbbell, Shield, Factory, Info, Save, Settings
 } from 'lucide-react';
-
-// Criteria definitions with detailed descriptions
-const criteriaDefinitions = {
-  skills: {
-    name: 'Kenntnisse & Fähigkeiten',
-    icon: Brain,
-    color: 'text-blue-600',
-    bgColor: 'bg-blue-100',
-    description: 'Erforderliche Ausbildung, Berufserfahrung, Fachkenntnisse und kognitive Fähigkeiten',
-    levels: [
-      { level: 1, title: 'Grundkenntnisse', description: 'Basiswissen, kurze Einarbeitung, keine Spezialkenntnisse erforderlich' },
-      { level: 2, title: 'Erweiterte Kenntnisse', description: 'Berufsausbildung oder vergleichbare Qualifikation, grundlegende Fachkenntnisse' },
-      { level: 3, title: 'Fachkenntnisse', description: 'Fundierte Ausbildung mit Berufserfahrung, spezialisiertes Fachwissen' },
-      { level: 4, title: 'Expertenwissen', description: 'Hochschulabschluss oder langjährige Erfahrung, tiefgreifende Expertise' },
-      { level: 5, title: 'Spezialexpertise', description: 'Höchste Qualifikation, strategisches Wissen, Innovationsfähigkeit' },
-    ]
-  },
-  effort: {
-    name: 'Belastung & Anstrengung',
-    icon: Dumbbell,
-    color: 'text-orange-600',
-    bgColor: 'bg-orange-100',
-    description: 'Physische und psychische Anforderungen, Konzentration, Stressbelastung',
-    levels: [
-      { level: 1, title: 'Geringe Belastung', description: 'Routinetätigkeiten, normale Arbeitsbelastung, wenig Stress' },
-      { level: 2, title: 'Moderate Belastung', description: 'Gelegentlicher Zeitdruck, mittlere Konzentrationsanforderung' },
-      { level: 3, title: 'Erhöhte Belastung', description: 'Regelmäßiger Zeitdruck, hohe Konzentration, komplexe Aufgaben' },
-      { level: 4, title: 'Hohe Belastung', description: 'Konstanter Druck, sehr hohe mentale Anforderungen, Multitasking' },
-      { level: 5, title: 'Sehr hohe Belastung', description: 'Extreme Anforderungen, kritische Entscheidungen unter Druck' },
-    ]
-  },
-  responsibility: {
-    name: 'Verantwortung',
-    icon: Shield,
-    color: 'text-purple-600',
-    bgColor: 'bg-purple-100',
-    description: 'Verantwortung für Mitarbeiter, Budget, Ergebnisse und strategische Entscheidungen',
-    levels: [
-      { level: 1, title: 'Eigenverantwortung', description: 'Verantwortung für eigene Aufgaben, keine Führungsverantwortung' },
-      { level: 2, title: 'Erweiterte Verantwortung', description: 'Mitverantwortung für Teilergebnisse, fachliche Anleitung' },
-      { level: 3, title: 'Teamverantwortung', description: 'Verantwortung für Projektergebnisse oder kleine Teams' },
-      { level: 4, title: 'Bereichsverantwortung', description: 'Führung größerer Teams, Budgetverantwortung, operative Entscheidungen' },
-      { level: 5, title: 'Strategische Verantwortung', description: 'Unternehmensweite Verantwortung, strategische Ausrichtung' },
-    ]
-  },
-  workingConditions: {
-    name: 'Arbeitsbedingungen',
-    icon: Factory,
-    color: 'text-green-600',
-    bgColor: 'bg-green-100',
-    description: 'Arbeitsumgebung, Arbeitszeiten, Reisetätigkeit, besondere Umstände',
-    levels: [
-      { level: 1, title: 'Normale Bedingungen', description: 'Büroarbeit, feste Arbeitszeiten, keine besonderen Belastungen' },
-      { level: 2, title: 'Leicht erschwert', description: 'Gelegentliche Überstunden, moderate Reisetätigkeit' },
-      { level: 3, title: 'Erschwerte Bedingungen', description: 'Regelmäßige Überstunden, häufige Reisen, flexible Verfügbarkeit' },
-      { level: 4, title: 'Stark erschwert', description: 'Unregelmäßige Arbeitszeiten, hohe Reisetätigkeit, Rufbereitschaft' },
-      { level: 5, title: 'Extreme Bedingungen', description: 'Ständige Erreichbarkeit, internationale Reisetätigkeit, Schichtarbeit' },
-    ]
-  },
-};
 
 // Mock salary bands per level
 const salaryBands: Record<string, Record<string, { min: number; mid: number; max: number }>> = {
@@ -101,33 +47,6 @@ const salaryBands: Record<string, Record<string, { min: number; mid: number; max
   },
 };
 
-// Requirements profile interface
-interface RequirementsProfile {
-  skills: number;
-  effort: number;
-  responsibility: number;
-  workingConditions: number;
-  description?: string;
-}
-
-const initialRequirementsProfiles: Record<string, Record<string, RequirementsProfile>> = {
-  'Engineering': {
-    'Junior': { skills: 2, effort: 2, responsibility: 1, workingConditions: 2, description: 'Einstiegsposition mit Mentoring' },
-    'Mid-Level': { skills: 3, effort: 3, responsibility: 2, workingConditions: 2, description: 'Selbstständige Projektarbeit' },
-    'Senior': { skills: 4, effort: 3, responsibility: 3, workingConditions: 2, description: 'Technische Führung und Architektur' },
-    'Lead': { skills: 5, effort: 4, responsibility: 4, workingConditions: 3, description: 'Teamführung und strategische Planung' },
-  },
-  'Sales': {
-    'Junior': { skills: 2, effort: 3, responsibility: 1, workingConditions: 3 },
-    'Senior': { skills: 3, effort: 4, responsibility: 3, workingConditions: 3 },
-    'Manager': { skills: 4, effort: 4, responsibility: 4, workingConditions: 3 },
-  },
-  'HR': {
-    'Specialist': { skills: 3, effort: 2, responsibility: 2, workingConditions: 2 },
-    'Manager': { skills: 4, effort: 3, responsibility: 4, workingConditions: 2 },
-  },
-};
-
 // Mock employee counts
 const employeeCounts: Record<string, Record<string, { male: number; female: number; diverse: number }>> = {
   'Engineering': {
@@ -144,6 +63,96 @@ const employeeCounts: Record<string, Record<string, { male: number; female: numb
   'HR': {
     'Specialist': { male: 2, female: 5, diverse: 1 },
     'Manager': { male: 1, female: 2, diverse: 0 },
+  },
+};
+
+// Requirements profile with full sub-criteria evaluations
+interface FullProfileData {
+  description?: string;
+  evaluations: DimensionEvaluation[];
+}
+
+const initialProfilesData: Record<string, Record<string, FullProfileData>> = {
+  'Engineering': {
+    'Junior': { 
+      description: 'Einstiegsposition mit Mentoring',
+      evaluations: [
+        { dimensionId: 'skills', subCriteriaEvaluations: [
+          { subCriterionId: 's1', value: 2 }, { subCriterionId: 's2', value: 1 },
+          { subCriterionId: 's3', value: 2 }, { subCriterionId: 's4', value: 3 }
+        ], averageScore: 2 },
+        { dimensionId: 'effort', subCriteriaEvaluations: [
+          { subCriterionId: 'e1', value: 2 }, { subCriterionId: 'e2', value: 2 }, { subCriterionId: 'e3', value: 2 }
+        ], averageScore: 2 },
+        { dimensionId: 'responsibility', subCriteriaEvaluations: [
+          { subCriterionId: 'r1', value: 1 }, { subCriterionId: 'r2', value: 1 }
+        ], averageScore: 1 },
+        { dimensionId: 'workingConditions', subCriteriaEvaluations: [
+          { subCriterionId: 'w1', value: 2 }, { subCriterionId: 'w2', value: 2 }
+        ], averageScore: 2 },
+      ]
+    },
+    'Mid-Level': { 
+      description: 'Selbstständige Projektarbeit',
+      evaluations: [
+        { dimensionId: 'skills', subCriteriaEvaluations: [
+          { subCriterionId: 's1', value: 3 }, { subCriterionId: 's2', value: 3 },
+          { subCriterionId: 's3', value: 2 }, { subCriterionId: 's4', value: 4 }
+        ], averageScore: 3 },
+        { dimensionId: 'effort', subCriteriaEvaluations: [
+          { subCriterionId: 'e1', value: 2 }, { subCriterionId: 'e2', value: 3 }, { subCriterionId: 'e3', value: 3 }
+        ], averageScore: 2.7 },
+        { dimensionId: 'responsibility', subCriteriaEvaluations: [
+          { subCriterionId: 'r1', value: 1 }, { subCriterionId: 'r2', value: 1 }, { subCriterionId: 'r3', value: 2 }
+        ], averageScore: 1.3 },
+        { dimensionId: 'workingConditions', subCriteriaEvaluations: [
+          { subCriterionId: 'w1', value: 2 }, { subCriterionId: 'w2', value: 2 }
+        ], averageScore: 2 },
+      ]
+    },
+    'Senior': { 
+      description: 'Technische Führung und Architektur',
+      evaluations: [
+        { dimensionId: 'skills', subCriteriaEvaluations: [
+          { subCriterionId: 's1', value: 4 }, { subCriterionId: 's2', value: 4 }
+        ], averageScore: 4 },
+        { dimensionId: 'effort', subCriteriaEvaluations: [
+          { subCriterionId: 'e1', value: 2 }, { subCriterionId: 'e2', value: 4 }
+        ], averageScore: 3 },
+        { dimensionId: 'responsibility', subCriteriaEvaluations: [
+          { subCriterionId: 'r1', value: 2 }, { subCriterionId: 'r2', value: 2 }, { subCriterionId: 'r3', value: 3 }
+        ], averageScore: 2.3 },
+        { dimensionId: 'workingConditions', subCriteriaEvaluations: [
+          { subCriterionId: 'w1', value: 2 }, { subCriterionId: 'w2', value: 2 }
+        ], averageScore: 2 },
+      ]
+    },
+    'Lead': { 
+      description: 'Teamführung und strategische Planung',
+      evaluations: [
+        { dimensionId: 'skills', subCriteriaEvaluations: [
+          { subCriterionId: 's1', value: 5 }, { subCriterionId: 's2', value: 5 }
+        ], averageScore: 5 },
+        { dimensionId: 'effort', subCriteriaEvaluations: [
+          { subCriterionId: 'e1', value: 2 }, { subCriterionId: 'e2', value: 4 }
+        ], averageScore: 3 },
+        { dimensionId: 'responsibility', subCriteriaEvaluations: [
+          { subCriterionId: 'r1', value: 4 }, { subCriterionId: 'r2', value: 3 }, { subCriterionId: 'r3', value: 4 }
+        ], averageScore: 3.7 },
+        { dimensionId: 'workingConditions', subCriteriaEvaluations: [
+          { subCriterionId: 'w1', value: 2 }, { subCriterionId: 'w2', value: 3 }
+        ], averageScore: 2.5 },
+      ]
+    },
+  },
+  'Sales': {
+    'Junior': { evaluations: [] },
+    'Senior': { evaluations: [] },
+    'Manager': { evaluations: [] },
+  },
+  'HR': {
+    'Specialist': { evaluations: [] },
+    'Manager': { evaluations: [] },
   },
 };
 
@@ -173,77 +182,13 @@ function SortableHeader({
   );
 }
 
-// Criteria Level Selector Component
-function CriteriaLevelSelector({
-  criteriaKey, value, onChange, showDetails = false,
-}: {
-  criteriaKey: keyof typeof criteriaDefinitions; value: number; onChange: (value: number) => void; showDetails?: boolean;
-}) {
-  const criteria = criteriaDefinitions[criteriaKey];
-  const Icon = criteria.icon;
-  const currentLevel = criteria.levels.find(l => l.level === value);
-
-  return (
-    <div className="space-y-3">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <div className={`p-1.5 rounded ${criteria.bgColor}`}>
-            <Icon className={`h-4 w-4 ${criteria.color}`} />
-          </div>
-          <span className="font-medium">{criteria.name}</span>
-          <TooltipProvider>
-            <Tooltip>
-              <TooltipTrigger><HelpCircle className="h-4 w-4 text-muted-foreground" /></TooltipTrigger>
-              <TooltipContent className="max-w-xs"><p>{criteria.description}</p></TooltipContent>
-            </Tooltip>
-          </TooltipProvider>
-        </div>
-        <Badge variant="outline" className={`${criteria.bgColor} ${criteria.color} border-0`}>Stufe {value}</Badge>
-      </div>
-      
-      <div className="flex gap-1">
-        {criteria.levels.map((level) => (
-          <TooltipProvider key={level.level}>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <button
-                  type="button"
-                  onClick={() => onChange(level.level)}
-                  className={`flex-1 h-10 rounded-md border-2 transition-all ${
-                    value === level.level
-                      ? `${criteria.bgColor} ${criteria.color} border-current font-medium`
-                      : value > level.level
-                      ? `${criteria.bgColor}/50 border-transparent`
-                      : 'bg-muted/30 border-transparent hover:border-muted-foreground/30'
-                  }`}
-                >
-                  {level.level}
-                </button>
-              </TooltipTrigger>
-              <TooltipContent side="bottom" className="max-w-xs">
-                <p className="font-medium">{level.title}</p>
-                <p className="text-xs text-muted-foreground">{level.description}</p>
-              </TooltipContent>
-            </Tooltip>
-          </TooltipProvider>
-        ))}
-      </div>
-      
-      {showDetails && currentLevel && (
-        <div className="rounded-lg bg-muted/50 p-3">
-          <p className="text-sm font-medium">{currentLevel.title}</p>
-          <p className="text-xs text-muted-foreground">{currentLevel.description}</p>
-        </div>
-      )}
-    </div>
-  );
-}
-
 export default function JobArchitecturePage() {
   const navigate = useNavigate();
   const { jobFamilies, setJobFamilies } = useWizard();
   
-  const [requirementsProfiles, setRequirementsProfiles] = useState(initialRequirementsProfiles);
+  // Criteria dimensions state (can be customized by company)
+  const [criteriaDimensions, setCriteriaDimensions] = useState<CriteriaDimension[]>(defaultCriteriaDimensions);
+  const [profilesData, setProfilesData] = useState(initialProfilesData);
   const [sortConfig, setSortConfig] = useState<SortConfig | null>(null);
   
   // Dialog states
@@ -256,11 +201,15 @@ export default function JobArchitecturePage() {
   const [isCriteriaGuideOpen, setIsCriteriaGuideOpen] = useState(false);
   const [editingFamily, setEditingFamily] = useState<{ id: string; name: string } | null>(null);
   const [editingLevel, setEditingLevel] = useState<{ familyId: string; levelId: string; name: string } | null>(null);
-  const [editingProfile, setEditingProfile] = useState<{ family: string; level: string; profile: RequirementsProfile } | null>(null);
+  const [editingProfile, setEditingProfile] = useState<{ 
+    family: string; 
+    level: string; 
+    description: string;
+    evaluations: DimensionEvaluation[];
+  } | null>(null);
   
   const [newPosition, setNewPosition] = useState({
-    title: '', jobFamily: '', jobLevel: '', salaryMin: 40000, salaryMid: 50000, salaryMax: 60000,
-    skills: 2, effort: 2, responsibility: 2, workingConditions: 2, description: '',
+    title: '', jobFamily: '', jobLevel: '', salaryMin: 40000, salaryMid: 50000, salaryMax: 60000, description: '',
   });
 
   const handleSort = (key: string) => {
@@ -285,8 +234,14 @@ export default function JobArchitecturePage() {
     return salaryBands[familyName]?.[levelName] || { min: 0, mid: 0, max: 0 };
   };
 
-  const getRequirementsProfile = (familyName: string, levelName: string) => {
-    return requirementsProfiles[familyName]?.[levelName] || null;
+  const getProfileData = (familyName: string, levelName: string): FullProfileData | null => {
+    return profilesData[familyName]?.[levelName] || null;
+  };
+
+  const getAverageScore = (evaluations: DimensionEvaluation[]): number => {
+    if (evaluations.length === 0) return 0;
+    const totalAvg = evaluations.reduce((sum, e) => sum + e.averageScore, 0);
+    return Math.round((totalAvg / evaluations.length) * 10) / 10;
   };
 
   const formatCurrency = (value: number) => {
@@ -296,7 +251,8 @@ export default function JobArchitecturePage() {
   const getMissingInfo = (familyName: string, levelName: string) => {
     const missing: string[] = [];
     if (!salaryBands[familyName]?.[levelName]) missing.push('Gehaltsband');
-    if (!requirementsProfiles[familyName]?.[levelName]) missing.push('Anforderungsprofil');
+    const profile = getProfileData(familyName, levelName);
+    if (!profile || profile.evaluations.length === 0) missing.push('Anforderungsprofil');
     const counts = getLevelEmployees(familyName, levelName);
     if (counts.total === 0) missing.push('Mitarbeiter');
     return missing;
@@ -307,10 +263,11 @@ export default function JobArchitecturePage() {
       family.levels.map((level) => {
         const counts = getLevelEmployees(family.name, level.name);
         const band = getSalaryBand(family.name, level.name);
-        const profile = getRequirementsProfile(family.name, level.name);
+        const profile = getProfileData(family.name, level.name);
         const missing = getMissingInfo(family.name, level.name);
         const ratio = counts.total > 0 ? Math.round((counts.female / counts.total) * 100) : 0;
-        return { familyId: family.id, familyName: family.name, levelId: level.id, levelName: level.name, counts, band, profile, missing, ratio };
+        const avgScore = profile ? getAverageScore(profile.evaluations) : 0;
+        return { familyId: family.id, familyName: family.name, levelId: level.id, levelName: level.name, counts, band, profile, missing, ratio, avgScore };
       })
     );
 
@@ -329,7 +286,7 @@ export default function JobArchitecturePage() {
       }
       return sortConfig.direction === 'asc' ? comparison : -comparison;
     });
-  }, [jobFamilies, sortConfig, requirementsProfiles]);
+  }, [jobFamilies, sortConfig, profilesData]);
 
   const handleJobClick = (family: string, level: string) => {
     setSelectedJob({ family, level });
@@ -337,19 +294,26 @@ export default function JobArchitecturePage() {
   };
 
   const handleEditProfile = (family: string, level: string) => {
-    const existing = getRequirementsProfile(family, level);
+    const existing = getProfileData(family, level);
     setEditingProfile({
       family, level,
-      profile: existing || { skills: 3, effort: 3, responsibility: 3, workingConditions: 2, description: '' }
+      description: existing?.description || '',
+      evaluations: existing?.evaluations || []
     });
     setIsEditProfileOpen(true);
   };
 
   const handleSaveProfile = () => {
     if (!editingProfile) return;
-    setRequirementsProfiles(prev => ({
+    setProfilesData(prev => ({
       ...prev,
-      [editingProfile.family]: { ...prev[editingProfile.family], [editingProfile.level]: editingProfile.profile }
+      [editingProfile.family]: { 
+        ...prev[editingProfile.family], 
+        [editingProfile.level]: {
+          description: editingProfile.description,
+          evaluations: editingProfile.evaluations
+        }
+      }
     }));
     setIsEditProfileOpen(false);
     setEditingProfile(null);
@@ -455,12 +419,6 @@ export default function JobArchitecturePage() {
                         <div className="space-y-2"><Label>Maximum</Label><Input type="number" value={newPosition.salaryMax} onChange={(e) => setNewPosition({ ...newPosition, salaryMax: Number(e.target.value) })} /></div>
                       </div>
                     </div>
-                    <div className="space-y-4">
-                      <h4 className="font-medium flex items-center gap-2"><Target className="h-4 w-4" />Anforderungsprofil</h4>
-                      {(['skills', 'effort', 'responsibility', 'workingConditions'] as const).map((dim) => (
-                        <CriteriaLevelSelector key={dim} criteriaKey={dim} value={newPosition[dim]} onChange={(val) => setNewPosition({ ...newPosition, [dim]: val })} />
-                      ))}
-                    </div>
                   </div>
                   <DialogFooter>
                     <Button variant="outline" onClick={() => setIsAddPositionOpen(false)}>Abbrechen</Button>
@@ -525,7 +483,7 @@ export default function JobArchitecturePage() {
                         <SortableHeader label="Gehalt Min" sortKey="salaryMin" currentSort={sortConfig} onSort={handleSort} className="text-right" />
                         <TableHead className="text-right">Gehalt Mid</TableHead>
                         <SortableHeader label="Gehalt Max" sortKey="salaryMax" currentSort={sortConfig} onSort={handleSort} className="text-right" />
-                        <SortableHeader label="W-Anteil" sortKey="ratio" currentSort={sortConfig} onSort={handleSort} className="text-center" />
+                        <TableHead className="text-center">Profil</TableHead>
                         <SortableHeader label="Status" sortKey="status" currentSort={sortConfig} onSort={handleSort} className="text-center" />
                         <TableHead />
                       </TableRow>
@@ -540,10 +498,11 @@ export default function JobArchitecturePage() {
                           <TableCell className="text-right font-mono text-sm">{row.band.mid > 0 ? formatCurrency(row.band.mid) : '-'}</TableCell>
                           <TableCell className="text-right font-mono text-sm">{row.band.max > 0 ? formatCurrency(row.band.max) : '-'}</TableCell>
                           <TableCell className="text-center">
-                            <div className="flex items-center justify-center gap-2">
-                              <div className="h-2 w-16 overflow-hidden rounded-full bg-muted"><div className="h-full bg-primary" style={{ width: `${row.ratio}%` }} /></div>
-                              <span className="text-xs text-muted-foreground w-8">{row.ratio}%</span>
-                            </div>
+                            {row.avgScore > 0 ? (
+                              <Badge variant="outline">{row.avgScore.toFixed(1)}/5</Badge>
+                            ) : (
+                              <span className="text-muted-foreground">-</span>
+                            )}
                           </TableCell>
                           <TableCell className="text-center">
                             {row.missing.length === 0 ? (
@@ -638,7 +597,7 @@ export default function JobArchitecturePage() {
               <Card className="card-shadow">
                 <CardHeader>
                   <div className="flex items-center justify-between">
-                    <div><CardTitle className="flex items-center gap-2"><Target className="h-5 w-5" />Anforderungsprofile</CardTitle><CardDescription>Übersicht und Bearbeitung aller Bewertungen</CardDescription></div>
+                    <div><CardTitle className="flex items-center gap-2"><Target className="h-5 w-5" />Anforderungsprofile</CardTitle><CardDescription>Übersicht und Bearbeitung aller Bewertungen mit Unterkriterien</CardDescription></div>
                     <Button variant="outline" onClick={() => setIsCriteriaGuideOpen(true)}><Info className="mr-2 h-4 w-4" />Kriterienleitfaden</Button>
                   </div>
                 </CardHeader>
@@ -668,16 +627,22 @@ export default function JobArchitecturePage() {
                     <TableBody>
                       {overviewData.map((row, index) => {
                         const profile = row.profile;
-                        const total = profile ? profile.skills + profile.effort + profile.responsibility + profile.workingConditions : 0;
+                        const hasEvaluations = profile && profile.evaluations.length > 0;
+                        
+                        const getScore = (dimId: string) => {
+                          const dim = profile?.evaluations.find(e => e.dimensionId === dimId);
+                          return dim?.averageScore || 0;
+                        };
+                        
                         return (
                           <TableRow key={`profile-${row.familyId}-${row.levelId}`} className={index % 2 === 1 ? 'bg-table-row-alt' : ''}>
                             <TableCell className="font-medium">{row.familyName}</TableCell>
                             <TableCell>{row.levelName}</TableCell>
-                            <TableCell className="text-center">{profile ? <div className="flex items-center justify-center"><div className="flex gap-0.5">{[1,2,3,4,5].map(i => <div key={i} className={`h-2 w-2 rounded-full ${i <= profile.skills ? 'bg-blue-500' : 'bg-muted'}`} />)}</div></div> : <span className="text-muted-foreground">-</span>}</TableCell>
-                            <TableCell className="text-center">{profile ? <div className="flex items-center justify-center"><div className="flex gap-0.5">{[1,2,3,4,5].map(i => <div key={i} className={`h-2 w-2 rounded-full ${i <= profile.effort ? 'bg-orange-500' : 'bg-muted'}`} />)}</div></div> : <span className="text-muted-foreground">-</span>}</TableCell>
-                            <TableCell className="text-center">{profile ? <div className="flex items-center justify-center"><div className="flex gap-0.5">{[1,2,3,4,5].map(i => <div key={i} className={`h-2 w-2 rounded-full ${i <= profile.responsibility ? 'bg-purple-500' : 'bg-muted'}`} />)}</div></div> : <span className="text-muted-foreground">-</span>}</TableCell>
-                            <TableCell className="text-center">{profile ? <div className="flex items-center justify-center"><div className="flex gap-0.5">{[1,2,3,4,5].map(i => <div key={i} className={`h-2 w-2 rounded-full ${i <= profile.workingConditions ? 'bg-green-500' : 'bg-muted'}`} />)}</div></div> : <span className="text-muted-foreground">-</span>}</TableCell>
-                            <TableCell className="text-center"><Badge variant={profile ? "default" : "outline"} className={profile ? "" : "text-muted-foreground"}>{profile ? `${total}/20` : '-'}</Badge></TableCell>
+                            <TableCell className="text-center">{hasEvaluations ? <div className="flex items-center justify-center"><div className="flex gap-0.5">{[1,2,3,4,5].map(i => <div key={i} className={`h-2 w-2 rounded-full ${i <= getScore('skills') ? 'bg-blue-500' : 'bg-muted'}`} />)}</div></div> : <span className="text-muted-foreground">-</span>}</TableCell>
+                            <TableCell className="text-center">{hasEvaluations ? <div className="flex items-center justify-center"><div className="flex gap-0.5">{[1,2,3,4,5].map(i => <div key={i} className={`h-2 w-2 rounded-full ${i <= getScore('effort') ? 'bg-orange-500' : 'bg-muted'}`} />)}</div></div> : <span className="text-muted-foreground">-</span>}</TableCell>
+                            <TableCell className="text-center">{hasEvaluations ? <div className="flex items-center justify-center"><div className="flex gap-0.5">{[1,2,3,4,5].map(i => <div key={i} className={`h-2 w-2 rounded-full ${i <= getScore('responsibility') ? 'bg-purple-500' : 'bg-muted'}`} />)}</div></div> : <span className="text-muted-foreground">-</span>}</TableCell>
+                            <TableCell className="text-center">{hasEvaluations ? <div className="flex items-center justify-center"><div className="flex gap-0.5">{[1,2,3,4,5].map(i => <div key={i} className={`h-2 w-2 rounded-full ${i <= getScore('workingConditions') ? 'bg-green-500' : 'bg-muted'}`} />)}</div></div> : <span className="text-muted-foreground">-</span>}</TableCell>
+                            <TableCell className="text-center"><Badge variant={hasEvaluations ? "default" : "outline"} className={hasEvaluations ? "" : "text-muted-foreground"}>{hasEvaluations ? `${row.avgScore.toFixed(1)}/5` : '-'}</Badge></TableCell>
                             <TableCell className="text-sm text-muted-foreground max-w-[200px] truncate">{profile?.description || <span className="italic">Keine Beschreibung</span>}</TableCell>
                             <TableCell><Button size="sm" variant="outline" onClick={() => handleEditProfile(row.familyName, row.levelName)}><Pencil className="mr-1 h-3 w-3" />Bearbeiten</Button></TableCell>
                           </TableRow>
@@ -697,37 +662,15 @@ export default function JobArchitecturePage() {
                     <Info className="h-6 w-6 text-primary mt-0.5" />
                     <div>
                       <h3 className="font-semibold text-foreground">EU-Richtlinie zur Entgelttransparenz (Art. 4 & 6)</h3>
-                      <p className="text-sm text-muted-foreground mt-1">Die Bewertung basiert auf vier geschlechtsneutralen Kriterien: Kenntnisse & Fähigkeiten, Belastung & Anstrengung, Verantwortung und Arbeitsbedingungen. Jedes Kriterium wird auf einer Skala von 1-5 bewertet.</p>
+                      <p className="text-sm text-muted-foreground mt-1">Die Bewertung basiert auf vier geschlechtsneutralen Dimensionen. Jede Dimension hat gesetzlich vorgeschriebene Unterkriterien (müssen bewertet werden) und optionale Unterkriterien (können ergänzt werden).</p>
                     </div>
                   </CardContent>
                 </Card>
 
-                <div className="grid gap-6 md:grid-cols-2">
-                  {(Object.entries(criteriaDefinitions) as [keyof typeof criteriaDefinitions, typeof criteriaDefinitions[keyof typeof criteriaDefinitions]][]).map(([key, criteria]) => {
-                    const Icon = criteria.icon;
-                    return (
-                      <Card key={key} className="card-shadow">
-                        <CardHeader>
-                          <CardTitle className="flex items-center gap-3">
-                            <div className={`p-2 rounded-lg ${criteria.bgColor}`}><Icon className={`h-5 w-5 ${criteria.color}`} /></div>
-                            {criteria.name}
-                          </CardTitle>
-                          <CardDescription>{criteria.description}</CardDescription>
-                        </CardHeader>
-                        <CardContent>
-                          <div className="space-y-3">
-                            {criteria.levels.map((level) => (
-                              <div key={level.level} className="flex items-start gap-3 rounded-lg border p-3 hover:bg-muted/50 transition-colors">
-                                <div className={`flex h-8 w-8 items-center justify-center rounded-full ${criteria.bgColor} ${criteria.color} font-bold text-sm shrink-0`}>{level.level}</div>
-                                <div className="flex-1 min-w-0"><p className="font-medium text-sm">{level.title}</p><p className="text-xs text-muted-foreground">{level.description}</p></div>
-                              </div>
-                            ))}
-                          </div>
-                        </CardContent>
-                      </Card>
-                    );
-                  })}
-                </div>
+                <CriteriaLevelEditor
+                  dimensions={criteriaDimensions}
+                  onDimensionsChange={setCriteriaDimensions}
+                />
 
                 <Card className="card-shadow">
                   <CardHeader>
@@ -744,19 +687,18 @@ export default function JobArchitecturePage() {
                           <div className="flex items-center justify-center gap-1 text-purple-600"><Shield className="h-4 w-4" /> Verantw.</div>
                           <div className="flex items-center justify-center gap-1 text-green-600"><Factory className="h-4 w-4" /> Arb.bed.</div>
                         </div>
-                        {overviewData.filter(d => d.profile).map((row) => (
-                          <div key={`chart-${row.familyId}-${row.levelId}`} className="grid grid-cols-5 gap-2 py-2 border-t items-center">
-                            <div className="text-sm font-medium truncate">{row.familyName} - {row.levelName}</div>
-                            {row.profile && (
-                              <>
-                                <div className="flex justify-center"><div className="h-6 bg-blue-500 rounded" style={{ width: `${row.profile.skills * 20}%`, minWidth: '20%' }} /></div>
-                                <div className="flex justify-center"><div className="h-6 bg-orange-500 rounded" style={{ width: `${row.profile.effort * 20}%`, minWidth: '20%' }} /></div>
-                                <div className="flex justify-center"><div className="h-6 bg-purple-500 rounded" style={{ width: `${row.profile.responsibility * 20}%`, minWidth: '20%' }} /></div>
-                                <div className="flex justify-center"><div className="h-6 bg-green-500 rounded" style={{ width: `${row.profile.workingConditions * 20}%`, minWidth: '20%' }} /></div>
-                              </>
-                            )}
-                          </div>
-                        ))}
+                        {overviewData.filter(d => d.profile && d.profile.evaluations.length > 0).map((row) => {
+                          const getScore = (dimId: string) => row.profile?.evaluations.find(e => e.dimensionId === dimId)?.averageScore || 0;
+                          return (
+                            <div key={`chart-${row.familyId}-${row.levelId}`} className="grid grid-cols-5 gap-2 py-2 border-t items-center">
+                              <div className="text-sm font-medium truncate">{row.familyName} - {row.levelName}</div>
+                              <div className="flex justify-center"><div className="h-6 bg-blue-500 rounded" style={{ width: `${getScore('skills') * 20}%`, minWidth: '20%' }} /></div>
+                              <div className="flex justify-center"><div className="h-6 bg-orange-500 rounded" style={{ width: `${getScore('effort') * 20}%`, minWidth: '20%' }} /></div>
+                              <div className="flex justify-center"><div className="h-6 bg-purple-500 rounded" style={{ width: `${getScore('responsibility') * 20}%`, minWidth: '20%' }} /></div>
+                              <div className="flex justify-center"><div className="h-6 bg-green-500 rounded" style={{ width: `${getScore('workingConditions') * 20}%`, minWidth: '20%' }} /></div>
+                            </div>
+                          );
+                        })}
                       </div>
                     </div>
                   </CardContent>
@@ -798,33 +740,48 @@ export default function JobArchitecturePage() {
                   <Button size="sm" variant="outline" onClick={() => handleEditProfile(selectedJob.family, selectedJob.level)}><Pencil className="mr-1 h-3 w-3" />Bearbeiten</Button>
                 </div>
                 {(() => {
-                  const profile = getRequirementsProfile(selectedJob.family, selectedJob.level);
-                  if (!profile) return <div className="text-center py-4 text-muted-foreground"><AlertTriangle className="h-8 w-8 mx-auto mb-2 text-warning" /><p>Kein Anforderungsprofil definiert</p><Button size="sm" className="mt-2" onClick={() => handleEditProfile(selectedJob.family, selectedJob.level)}><Plus className="mr-1 h-4 w-4" />Profil erstellen</Button></div>;
-                  const dimensions = [
-                    { key: 'skills' as const, value: profile.skills },
-                    { key: 'effort' as const, value: profile.effort },
-                    { key: 'responsibility' as const, value: profile.responsibility },
-                    { key: 'workingConditions' as const, value: profile.workingConditions },
-                  ];
+                  const profile = getProfileData(selectedJob.family, selectedJob.level);
+                  if (!profile || profile.evaluations.length === 0) return <div className="text-center py-4 text-muted-foreground"><AlertTriangle className="h-8 w-8 mx-auto mb-2 text-warning" /><p>Kein Anforderungsprofil definiert</p><Button size="sm" className="mt-2" onClick={() => handleEditProfile(selectedJob.family, selectedJob.level)}><Plus className="mr-1 h-4 w-4" />Profil erstellen</Button></div>;
+                  
                   return (
                     <div className="space-y-4">
                       {profile.description && <p className="text-sm text-muted-foreground bg-muted/50 rounded-lg p-3">{profile.description}</p>}
-                      {dimensions.map(dim => {
-                        const criteria = criteriaDefinitions[dim.key];
-                        const Icon = criteria.icon;
-                        const levelInfo = criteria.levels.find(l => l.level === dim.value);
+                      
+                      {criteriaDimensions.map(dim => {
+                        const colors = dimensionColors[dim.id];
+                        const dimEval = profile.evaluations.find(e => e.dimensionId === dim.id);
+                        const avgScore = dimEval?.averageScore || 0;
+                        const levelInfo = dim.levels.find(l => l.level === Math.round(avgScore));
+                        
                         return (
-                          <div key={dim.key} className="space-y-2">
+                          <div key={dim.id} className="space-y-2">
                             <div className="flex items-center justify-between">
-                              <div className="flex items-center gap-2"><div className={`p-1 rounded ${criteria.bgColor}`}><Icon className={`h-4 w-4 ${criteria.color}`} /></div><span className="font-medium text-sm">{criteria.name}</span></div>
-                              <Badge variant="outline" className={`${criteria.bgColor} ${criteria.color} border-0`}>{dim.value}/5 - {levelInfo?.title}</Badge>
+                              <div className="flex items-center gap-2">
+                                <div className={`p-1 rounded ${colors.bg}`}>
+                                  {dim.id === 'skills' && <Brain className={`h-4 w-4 ${colors.text}`} />}
+                                  {dim.id === 'effort' && <Dumbbell className={`h-4 w-4 ${colors.text}`} />}
+                                  {dim.id === 'responsibility' && <Shield className={`h-4 w-4 ${colors.text}`} />}
+                                  {dim.id === 'workingConditions' && <Factory className={`h-4 w-4 ${colors.text}`} />}
+                                </div>
+                                <span className="font-medium text-sm">{dim.name}</span>
+                              </div>
+                              <Badge variant="outline" className={`${colors.bg} ${colors.text} border-0`}>{avgScore.toFixed(1)}/5 {levelInfo && `- ${levelInfo.title}`}</Badge>
                             </div>
-                            <Progress value={dim.value * 20} className="h-2" />
-                            <p className="text-xs text-muted-foreground">{levelInfo?.description}</p>
+                            <Progress value={avgScore * 20} className="h-2" />
+                            <p className="text-xs text-muted-foreground">{dimEval?.subCriteriaEvaluations.length || 0} Unterkriterien bewertet</p>
                           </div>
                         );
                       })}
-                      <div className="pt-3 border-t"><div className="flex justify-between font-medium"><span>Gesamtpunktzahl</span><span className="text-lg">{profile.skills + profile.effort + profile.responsibility + profile.workingConditions}/20</span></div></div>
+                      
+                      <div className="pt-3 border-t"><div className="flex justify-between font-medium"><span>Durchschnittspunktzahl</span><span className="text-lg">{getAverageScore(profile.evaluations).toFixed(1)}/5</span></div></div>
+                      
+                      <ProfileExportShare
+                        jobFamily={selectedJob.family}
+                        jobLevel={selectedJob.level}
+                        description={profile.description}
+                        dimensions={criteriaDimensions}
+                        evaluations={profile.evaluations}
+                      />
                     </div>
                   );
                 })()}
@@ -852,9 +809,9 @@ export default function JobArchitecturePage() {
         </DialogContent>
       </Dialog>
 
-      {/* Edit Profile Dialog */}
+      {/* Edit Profile Dialog with SubCriteria */}
       <Dialog open={isEditProfileOpen} onOpenChange={setIsEditProfileOpen}>
-        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2"><Target className="h-5 w-5" />Anforderungsprofil bearbeiten</DialogTitle>
             <DialogDescription>{editingProfile?.family} - {editingProfile?.level}</DialogDescription>
@@ -863,21 +820,54 @@ export default function JobArchitecturePage() {
             <div className="space-y-6 py-4">
               <div className="space-y-2">
                 <Label>Beschreibung</Label>
-                <Textarea value={editingProfile.profile.description || ''} onChange={(e) => setEditingProfile({ ...editingProfile, profile: { ...editingProfile.profile, description: e.target.value } })} placeholder="Kurze Beschreibung der Position und ihrer Anforderungen..." rows={3} />
+                <Textarea 
+                  value={editingProfile.description} 
+                  onChange={(e) => setEditingProfile({ ...editingProfile, description: e.target.value })} 
+                  placeholder="Kurze Beschreibung der Position und ihrer Anforderungen..." 
+                  rows={3} 
+                />
               </div>
-              <div className="space-y-6">
-                {(['skills', 'effort', 'responsibility', 'workingConditions'] as const).map((dim) => (
-                  <CriteriaLevelSelector key={dim} criteriaKey={dim} value={editingProfile.profile[dim]} onChange={(val) => setEditingProfile({ ...editingProfile, profile: { ...editingProfile.profile, [dim]: val } })} showDetails />
-                ))}
+              
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <Label className="text-base">Unterkriterien bewerten</Label>
+                  <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                    <Badge variant="secondary">Gesetzlich</Badge>
+                    <span>= Pflichtbewertung</span>
+                    <Badge variant="outline">Optional</Badge>
+                    <span>= Ergänzend</span>
+                  </div>
+                </div>
+                <SubCriteriaEditor
+                  dimensions={criteriaDimensions}
+                  evaluations={editingProfile.evaluations}
+                  onDimensionsChange={setCriteriaDimensions}
+                  onEvaluationsChange={(evals) => setEditingProfile({ ...editingProfile, evaluations: evals })}
+                />
               </div>
+              
               <div className="rounded-lg bg-muted p-4">
-                <div className="flex justify-between items-center"><span className="font-medium">Gesamtpunktzahl</span><span className="text-2xl font-bold">{editingProfile.profile.skills + editingProfile.profile.effort + editingProfile.profile.responsibility + editingProfile.profile.workingConditions}/20</span></div>
+                <div className="flex justify-between items-center">
+                  <span className="font-medium">Gesamtdurchschnitt</span>
+                  <span className="text-2xl font-bold">{getAverageScore(editingProfile.evaluations).toFixed(1)}/5</span>
+                </div>
               </div>
             </div>
           )}
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setIsEditProfileOpen(false)}>Abbrechen</Button>
-            <Button onClick={handleSaveProfile}><Save className="mr-2 h-4 w-4" />Speichern</Button>
+          <DialogFooter className="flex-col sm:flex-row gap-2">
+            {editingProfile && (
+              <ProfileExportShare
+                jobFamily={editingProfile.family}
+                jobLevel={editingProfile.level}
+                description={editingProfile.description}
+                dimensions={criteriaDimensions}
+                evaluations={editingProfile.evaluations}
+              />
+            )}
+            <div className="flex gap-2">
+              <Button variant="outline" onClick={() => setIsEditProfileOpen(false)}>Abbrechen</Button>
+              <Button onClick={handleSaveProfile}><Save className="mr-2 h-4 w-4" />Speichern</Button>
+            </div>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -890,22 +880,46 @@ export default function JobArchitecturePage() {
             <DialogDescription>Detaillierte Erläuterung der vier Bewertungsdimensionen gemäß EU-Richtlinie</DialogDescription>
           </DialogHeader>
           <div className="space-y-6 py-4">
-            {(Object.entries(criteriaDefinitions) as [keyof typeof criteriaDefinitions, typeof criteriaDefinitions[keyof typeof criteriaDefinitions]][]).map(([key, criteria]) => {
-              const Icon = criteria.icon;
+            {criteriaDimensions.map((dim) => {
+              const colors = dimensionColors[dim.id];
               return (
-                <div key={key} className="space-y-3">
+                <div key={dim.id} className="space-y-3">
                   <div className="flex items-center gap-3">
-                    <div className={`p-2 rounded-lg ${criteria.bgColor}`}><Icon className={`h-5 w-5 ${criteria.color}`} /></div>
-                    <div><h4 className="font-semibold">{criteria.name}</h4><p className="text-sm text-muted-foreground">{criteria.description}</p></div>
+                    <div className={`p-2 rounded-lg ${colors.bg}`}>
+                      {dim.id === 'skills' && <Brain className={`h-5 w-5 ${colors.text}`} />}
+                      {dim.id === 'effort' && <Dumbbell className={`h-5 w-5 ${colors.text}`} />}
+                      {dim.id === 'responsibility' && <Shield className={`h-5 w-5 ${colors.text}`} />}
+                      {dim.id === 'workingConditions' && <Factory className={`h-5 w-5 ${colors.text}`} />}
+                    </div>
+                    <div><h4 className="font-semibold">{dim.name}</h4><p className="text-sm text-muted-foreground">{dim.description}</p></div>
                   </div>
-                  <div className="grid gap-2 ml-12">
-                    {criteria.levels.map((level) => (
-                      <div key={level.level} className="flex items-center gap-3 text-sm">
-                        <Badge variant="outline" className={`${criteria.bgColor} ${criteria.color} border-0 w-8 justify-center`}>{level.level}</Badge>
-                        <span className="font-medium w-40">{level.title}</span>
-                        <span className="text-muted-foreground">{level.description}</span>
-                      </div>
-                    ))}
+                  
+                  <div className="ml-12 space-y-2">
+                    <p className="text-sm font-medium">Unterkriterien:</p>
+                    <div className="grid gap-2">
+                      {dim.subCriteria.map((sc) => (
+                        <div key={sc.id} className="flex items-center gap-2 text-sm">
+                          <Badge variant={sc.isLegal ? "secondary" : "outline"} className="text-xs shrink-0">
+                            {sc.isLegal ? 'Gesetzlich' : 'Optional'}
+                          </Badge>
+                          <span className="font-medium">{sc.name}</span>
+                          <span className="text-muted-foreground">- {sc.description}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                  
+                  <div className="ml-12 space-y-2">
+                    <p className="text-sm font-medium">Bewertungsskala:</p>
+                    <div className="grid gap-2">
+                      {dim.levels.map((level) => (
+                        <div key={level.level} className="flex items-center gap-3 text-sm">
+                          <Badge variant="outline" className={`${colors.bg} ${colors.text} border-0 w-8 justify-center`}>{level.level}</Badge>
+                          <span className="font-medium w-40">{level.title}</span>
+                          <span className="text-muted-foreground">{level.description}</span>
+                        </div>
+                      ))}
+                    </div>
                   </div>
                 </div>
               );

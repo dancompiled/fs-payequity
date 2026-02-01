@@ -5,8 +5,8 @@ import { cn } from '@/lib/utils';
 const steps = [
   { step: 0, label: 'Daten Upload' },
   { step: 1, label: 'Jobarchitektur' },
-  { step: 2, label: 'Kriterien' },
-  { step: 3, label: 'Skalen' },
+  { step: 2, label: 'Skalen' },
+  { step: 3, label: 'Kriterien' },
   { step: 4, label: 'Profile' },
   { step: 5, label: 'Dashboard' },
 ];

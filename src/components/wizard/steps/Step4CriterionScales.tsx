@@ -2,221 +2,185 @@ import { useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Brain, Dumbbell, Shield, CloudSun } from 'lucide-react';
-
-interface Scale {
-  id: string;
-  dimension: string;
-  criterion: string;
-  levels: { level: number; description: string }[];
-}
-
-const initialScales: Scale[] = [
-  {
-    id: '1',
-    dimension: 'skills',
-    criterion: 'Fachliche Qualifikation',
-    levels: [
-      { level: 1, description: 'Grundausbildung' },
-      { level: 2, description: 'Berufsausbildung' },
-      { level: 3, description: 'Bachelor oder gleichwertig' },
-      { level: 4, description: 'Master oder gleichwertig' },
-      { level: 5, description: 'Promotion oder spezielle Zertifizierungen' },
-    ],
-  },
-  {
-    id: '2',
-    dimension: 'skills',
-    criterion: 'Berufserfahrung',
-    levels: [
-      { level: 1, description: '0-2 Jahre' },
-      { level: 2, description: '2-5 Jahre' },
-      { level: 3, description: '5-10 Jahre' },
-      { level: 4, description: '10-15 Jahre' },
-      { level: 5, description: '> 15 Jahre' },
-    ],
-  },
-  {
-    id: '3',
-    dimension: 'effort',
-    criterion: 'Physische Belastung',
-    levels: [
-      { level: 1, description: 'Keine physische Belastung' },
-      { level: 2, description: 'Leichte Belastung (Büroarbeit)' },
-      { level: 3, description: 'Mittlere Belastung' },
-      { level: 4, description: 'Hohe Belastung' },
-      { level: 5, description: 'Sehr hohe Belastung' },
-    ],
-  },
-  {
-    id: '4',
-    dimension: 'effort',
-    criterion: 'Psychische Belastung',
-    levels: [
-      { level: 1, description: 'Geringe mentale Anforderungen' },
-      { level: 2, description: 'Normale Anforderungen' },
-      { level: 3, description: 'Erhöhte Anforderungen' },
-      { level: 4, description: 'Hohe Stressbelastung' },
-      { level: 5, description: 'Extreme Stressbelastung' },
-    ],
-  },
-  {
-    id: '5',
-    dimension: 'responsibility',
-    criterion: 'Personalverantwortung',
-    levels: [
-      { level: 1, description: 'Keine Personalverantwortung' },
-      { level: 2, description: '1-3 Mitarbeiter' },
-      { level: 3, description: '4-10 Mitarbeiter' },
-      { level: 4, description: '11-50 Mitarbeiter' },
-      { level: 5, description: '> 50 Mitarbeiter' },
-    ],
-  },
-  {
-    id: '6',
-    dimension: 'responsibility',
-    criterion: 'Budgetverantwortung',
-    levels: [
-      { level: 1, description: 'Keine Budgetverantwortung' },
-      { level: 2, description: 'Bis 50.000 €' },
-      { level: 3, description: '50.000 - 500.000 €' },
-      { level: 4, description: '500.000 - 5 Mio. €' },
-      { level: 5, description: '> 5 Mio. €' },
-    ],
-  },
-  {
-    id: '7',
-    dimension: 'workingConditions',
-    criterion: 'Arbeitsumgebung',
-    levels: [
-      { level: 1, description: 'Ideale Bürobedingungen' },
-      { level: 2, description: 'Standard Büro' },
-      { level: 3, description: 'Wechselnde Umgebungen' },
-      { level: 4, description: 'Erschwerte Bedingungen' },
-      { level: 5, description: 'Gefährliche Umgebung' },
-    ],
-  },
-  {
-    id: '8',
-    dimension: 'workingConditions',
-    criterion: 'Arbeitszeiten',
-    levels: [
-      { level: 1, description: 'Reguläre Bürozeiten' },
-      { level: 2, description: 'Flexible Zeiten' },
-      { level: 3, description: 'Gelegentliche Überstunden' },
-      { level: 4, description: 'Regelmäßige Überstunden/Bereitschaft' },
-      { level: 5, description: 'Schichtarbeit/24-7 Verfügbarkeit' },
-    ],
-  },
-];
-
-const dimensionInfo = {
-  skills: { name: 'Kompetenzen', icon: <Brain className="h-5 w-5" /> },
-  effort: { name: 'Belastung', icon: <Dumbbell className="h-5 w-5" /> },
-  responsibility: { name: 'Verantwortung', icon: <Shield className="h-5 w-5" /> },
-  workingConditions: { name: 'Arbeitsbedingungen', icon: <CloudSun className="h-5 w-5" /> },
-};
+import { Brain, Dumbbell, Shield, Factory, Info } from 'lucide-react';
+import { defaultCriteriaDimensions, CriteriaDimension, dimensionColors } from '@/types/criteria';
 
 export default function Step4CriterionScales() {
-  const [scales, setScales] = useState(initialScales);
-  const [activeTab, setActiveTab] = useState('skills');
+  const [dimensions, setDimensions] = useState<CriteriaDimension[]>(defaultCriteriaDimensions);
+  const [activeTab, setActiveTab] = useState<string>('skills');
 
-  const handleScaleChange = (scaleId: string, level: number, description: string) => {
-    setScales((prev) =>
-      prev.map((scale) =>
-        scale.id === scaleId
+  const handleLevelDescriptionChange = (dimensionId: string, level: number, description: string) => {
+    setDimensions((prev) =>
+      prev.map((dim) =>
+        dim.id === dimensionId
           ? {
-              ...scale,
-              levels: scale.levels.map((l) =>
+              ...dim,
+              levels: dim.levels.map((l) =>
                 l.level === level ? { ...l, description } : l
               ),
             }
-          : scale
+          : dim
       )
     );
   };
 
-  const filteredScales = scales.filter((s) => s.dimension === activeTab);
+  const handleLevelTitleChange = (dimensionId: string, level: number, title: string) => {
+    setDimensions((prev) =>
+      prev.map((dim) =>
+        dim.id === dimensionId
+          ? {
+              ...dim,
+              levels: dim.levels.map((l) =>
+                l.level === level ? { ...l, title } : l
+              ),
+            }
+          : dim
+      )
+    );
+  };
+
+  const handleDimensionDescriptionChange = (dimensionId: string, description: string) => {
+    setDimensions((prev) =>
+      prev.map((dim) =>
+        dim.id === dimensionId ? { ...dim, description } : dim
+      )
+    );
+  };
+
+  const getDimensionIcon = (id: string) => {
+    switch (id) {
+      case 'skills': return <Brain className="h-5 w-5" />;
+      case 'effort': return <Dumbbell className="h-5 w-5" />;
+      case 'responsibility': return <Shield className="h-5 w-5" />;
+      case 'workingConditions': return <Factory className="h-5 w-5" />;
+      default: return null;
+    }
+  };
 
   return (
     <div className="space-y-6">
       <div>
         <h2 className="text-2xl font-semibold text-foreground">
-          Schritt 4: Kriterien-Skalen
+          Schritt 2: Bewertungsskalen definieren
         </h2>
         <p className="mt-1 text-muted-foreground">
-          Definieren Sie Bewertungsskalen (1-5) für jedes Unterkriterium
+          Definieren Sie die 5-stufige Bewertungsskala für jede der vier gesetzlichen Dimensionen.
+          Diese Skalen werden später zur Bewertung von Unterkriterien und Positionen verwendet.
         </p>
+      </div>
+
+      <div className="rounded-lg border border-blue-200 bg-blue-50 p-4">
+        <div className="flex gap-3">
+          <Info className="h-5 w-5 text-blue-600 shrink-0 mt-0.5" />
+          <div className="text-sm text-blue-800">
+            <p className="font-medium mb-1">Hinweis zu den Bewertungsskalen</p>
+            <p>
+              Die vier Dimensionen (Kompetenzen, Belastung, Verantwortung, Arbeitsbedingungen) sind 
+              gemäß EU-Richtlinie vorgegeben. Sie können jedoch die Titel und Beschreibungen der 
+              einzelnen Stufen an Ihre Unternehmenssprache anpassen.
+            </p>
+          </div>
+        </div>
       </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab}>
         <TabsList className="grid w-full grid-cols-4">
-          {Object.entries(dimensionInfo).map(([key, info]) => (
-            <TabsTrigger key={key} value={key} className="flex items-center gap-2">
-              {info.icon}
-              <span className="hidden sm:inline">{info.name}</span>
-            </TabsTrigger>
-          ))}
+          {dimensions.map((dim) => {
+            const colors = dimensionColors[dim.id];
+            return (
+              <TabsTrigger key={dim.id} value={dim.id} className="flex items-center gap-2">
+                <span className={colors.text}>{getDimensionIcon(dim.id)}</span>
+                <span className="hidden sm:inline">{dim.name}</span>
+              </TabsTrigger>
+            );
+          })}
         </TabsList>
 
-        {Object.keys(dimensionInfo).map((dimension) => (
-          <TabsContent key={dimension} value={dimension}>
-            <Card className="card-shadow">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  {dimensionInfo[dimension as keyof typeof dimensionInfo].icon}
-                  {dimensionInfo[dimension as keyof typeof dimensionInfo].name}
-                </CardTitle>
-                <CardDescription>
-                  Passen Sie die Beschreibungen für jede Stufe an
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-6">
-                  {scales
-                    .filter((s) => s.dimension === dimension)
-                    .map((scale) => (
-                      <div key={scale.id} className="space-y-4">
-                        <h4 className="font-medium text-foreground">{scale.criterion}</h4>
-                        <Table>
-                          <TableHeader>
-                            <TableRow>
-                              <TableHead className="w-24">Stufe</TableHead>
-                              <TableHead>Beschreibung</TableHead>
-                            </TableRow>
-                          </TableHeader>
-                          <TableBody>
-                            {scale.levels.map((level, index) => (
-                              <TableRow
-                                key={level.level}
-                                className={index % 2 === 1 ? 'bg-table-row-alt' : ''}
-                              >
-                                <TableCell>
-                                  <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary/10 font-semibold text-primary">
-                                    {level.level}
-                                  </div>
-                                </TableCell>
-                                <TableCell>
-                                  <Input
-                                    value={level.description}
-                                    onChange={(e) =>
-                                      handleScaleChange(scale.id, level.level, e.target.value)
-                                    }
-                                    className="border-transparent hover:border-border focus:border-primary"
-                                  />
-                                </TableCell>
-                              </TableRow>
-                            ))}
-                          </TableBody>
-                        </Table>
-                      </div>
-                    ))}
-                </div>
-              </CardContent>
-            </Card>
-          </TabsContent>
-        ))}
+        {dimensions.map((dimension) => {
+          const colors = dimensionColors[dimension.id];
+          return (
+            <TabsContent key={dimension.id} value={dimension.id}>
+              <Card className="card-shadow">
+                <CardHeader>
+                  <div className="flex items-center gap-3">
+                    <div className={`p-2 rounded-lg ${colors.bg}`}>
+                      <span className={colors.text}>{getDimensionIcon(dimension.id)}</span>
+                    </div>
+                    <div className="flex-1">
+                      <CardTitle className="flex items-center gap-2">
+                        {dimension.name}
+                      </CardTitle>
+                      <CardDescription className="mt-1">
+                        Passen Sie die Definition und Stufenbeschreibungen an
+                      </CardDescription>
+                    </div>
+                  </div>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                  {/* Dimension Definition */}
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium">Definition der Dimension</label>
+                    <Textarea
+                      value={dimension.description}
+                      onChange={(e) => handleDimensionDescriptionChange(dimension.id, e.target.value)}
+                      rows={2}
+                      className="resize-none"
+                    />
+                  </div>
+
+                  {/* Level Scale */}
+                  <div className="space-y-4">
+                    <label className="text-sm font-medium">Bewertungsstufen (1-5)</label>
+                    <Table>
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead className="w-20">Stufe</TableHead>
+                          <TableHead className="w-1/4">Titel</TableHead>
+                          <TableHead>Beschreibung</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        {dimension.levels.map((level, index) => (
+                          <TableRow
+                            key={level.level}
+                            className={index % 2 === 1 ? 'bg-muted/30' : ''}
+                          >
+                            <TableCell>
+                              <div className={`flex h-8 w-8 items-center justify-center rounded-full ${colors.bg} font-semibold ${colors.text}`}>
+                                {level.level}
+                              </div>
+                            </TableCell>
+                            <TableCell>
+                              <Input
+                                value={level.title}
+                                onChange={(e) =>
+                                  handleLevelTitleChange(dimension.id, level.level, e.target.value)
+                                }
+                                className="border-transparent hover:border-border focus:border-primary"
+                              />
+                            </TableCell>
+                            <TableCell>
+                              <Textarea
+                                value={level.description}
+                                onChange={(e) =>
+                                  handleLevelDescriptionChange(dimension.id, level.level, e.target.value)
+                                }
+                                rows={2}
+                                className="border-transparent hover:border-border focus:border-primary resize-none text-sm"
+                              />
+                            </TableCell>
+                          </TableRow>
+                        ))}
+                      </TableBody>
+                    </Table>
+                  </div>
+                </CardContent>
+              </Card>
+            </TabsContent>
+          );
+        })}
       </Tabs>
     </div>
   );

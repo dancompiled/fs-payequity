@@ -15,8 +15,8 @@ import Step6Dashboard from '@/components/wizard/steps/Step6Dashboard';
 
 const stepLabels = [
   'Weiter zu Jobarchitektur',
-  'Weiter zu Kriterien-Framework',
   'Weiter zu Skalen',
+  'Weiter zu Kriterien',
   'Weiter zu Profilen',
   'Weiter zum Dashboard',
   'Report generieren',
@@ -53,9 +53,9 @@ export default function WizardPage() {
       case 1:
         return <Step1JobArchitecture />;
       case 2:
-        return <Step3CriteriaFramework />;
-      case 3:
         return <Step4CriterionScales />;
+      case 3:
+        return <Step3CriteriaFramework />;
       case 4:
         return <Step5JobProfiles />;
       case 5:

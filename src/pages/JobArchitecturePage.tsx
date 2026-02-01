@@ -773,7 +773,7 @@ export default function JobArchitecturePage() {
                         );
                       })}
                       
-                      <div className="pt-3 border-t"><div className="flex justify-between font-medium"><span>Durchschnittspunktzahl</span><span className="text-lg">{getAverageScore(profile.evaluations).toFixed(1)}/5</span></div></div>
+                      
                       
                       <ProfileExportShare
                         jobFamily={selectedJob.family}
@@ -846,12 +846,6 @@ export default function JobArchitecturePage() {
                 />
               </div>
               
-              <div className="rounded-lg bg-muted p-4">
-                <div className="flex justify-between items-center">
-                  <span className="font-medium">Gesamtdurchschnitt</span>
-                  <span className="text-2xl font-bold">{getAverageScore(editingProfile.evaluations).toFixed(1)}/5</span>
-                </div>
-              </div>
             </div>
           )}
           <DialogFooter className="flex-col sm:flex-row gap-2">

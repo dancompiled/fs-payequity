@@ -29,7 +29,7 @@ export function StepNavigation({
         Zurück
       </Button>
       <div className="text-sm text-muted-foreground">
-        Schritt {currentStep} von 6
+        Schritt {currentStep + 1} von 5
       </div>
       <Button onClick={onNext} disabled={isNextDisabled} className="gap-2">
         {nextLabel}

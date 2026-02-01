@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Header } from '@/components/layout/Header';
 import { ProgressBar } from '@/components/wizard/ProgressBar';
@@ -11,15 +10,13 @@ import Step1JobArchitecture from '@/components/wizard/steps/Step1JobArchitecture
 import Step3CriteriaFramework from '@/components/wizard/steps/Step3CriteriaFramework';
 import Step4CriterionScales from '@/components/wizard/steps/Step4CriterionScales';
 import Step5JobProfiles from '@/components/wizard/steps/Step5JobProfiles';
-import Step6Dashboard from '@/components/wizard/steps/Step6Dashboard';
 
 const stepLabels = [
   'Weiter zu Jobarchitektur',
   'Weiter zu Skalen',
   'Weiter zu Kriterien',
   'Weiter zu Profilen',
-  'Weiter zum Dashboard',
-  'Report generieren',
+  'Fertig',
 ];
 
 export default function WizardPage() {
@@ -27,10 +24,10 @@ export default function WizardPage() {
   const navigate = useNavigate();
 
   const handleNext = () => {
-    if (currentStep < 5) {
+    if (currentStep < 4) {
       setCurrentStep((currentStep + 1) as WizardStep);
     } else {
-      navigate('/report');
+      navigate('/dashboard');
     }
   };
 
@@ -58,8 +55,6 @@ export default function WizardPage() {
         return <Step3CriteriaFramework />;
       case 4:
         return <Step5JobProfiles />;
-      case 5:
-        return <Step6Dashboard />;
       default:
         return <Step0Upload />;
     }

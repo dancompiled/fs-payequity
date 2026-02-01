@@ -12,16 +12,6 @@ import {
 } from 'lucide-react';
 import { Employee, RowValidation, FieldValidation } from '@/types/payequity';
 
-// Extended mock employees with new fields
-const mockEmployees: Employee[] = [
-  { id: 'EMP001', gender: 'female', position: 'Software Engineer', organizationUnit: 'IT/Development', manager: 'Thomas Fischer', jobFamily: 'Engineering', jobLevel: 'Mid-Level', baseSalary: 65000, allowances: 2400, bonuses: 5000, overtimePay: 1200, totalComp: 73600 },
-  { id: 'EMP002', gender: 'male', position: 'Software Engineer', organizationUnit: 'IT/Development', manager: 'Thomas Fischer', jobFamily: 'Engineering', jobLevel: 'Mid-Level', baseSalary: 68000, allowances: 2400, bonuses: 6000, overtimePay: 1800, totalComp: 78200 },
-  { id: 'EMP003', gender: 'female', position: 'Senior Developer', organizationUnit: 'IT/Development', manager: 'Thomas Fischer', jobFamily: 'Engineering', jobLevel: 'Senior', baseSalary: 85000, allowances: 3600, bonuses: 10000, overtimePay: 0, totalComp: 98600 },
-  { id: 'EMP004', gender: 'male', position: 'Sales Rep', organizationUnit: 'Sales/DACH', manager: 'Maria Weber', baseSalary: 45000, allowances: 1200, bonuses: 8000, overtimePay: 0, totalComp: 54200 },
-  { id: 'EMP005', gender: 'diverse', position: 'HR Specialist', organizationUnit: 'HR/Operations', manager: 'Klaus Bauer', jobFamily: 'HR', jobLevel: 'Specialist', baseSalary: 52000, allowances: 1800, bonuses: 3000, overtimePay: 600, totalComp: 57400 },
-  { id: 'EMP006', gender: 'male', position: 'Senior Developer', organizationUnit: 'IT/Development', manager: 'Thomas Fischer', jobFamily: 'Engineering', jobLevel: 'Senior', baseSalary: 92000, allowances: 3600, bonuses: 12000, overtimePay: 2400, totalComp: 110000 },
-  { id: 'EMP007', gender: 'female', position: 'Marketing Manager', organizationUnit: 'Marketing', manager: 'Anna Schulz', baseSalary: 72000, allowances: 2000, bonuses: 8000, overtimePay: 0, totalComp: 82000 },
-];
 
 // Define required and optional fields
 interface FieldDefinition {
@@ -147,12 +137,77 @@ export default function Step0Upload() {
     });
   };
 
-  const handleFileUpload = useCallback(() => {
+  const parseCSV = (content: string): Employee[] => {
+    const lines = content.trim().split('\n');
+    if (lines.length < 2) return [];
+    
+    const headers = lines[0].split(';').map(h => h.trim());
+    const employees: Employee[] = [];
+    
+    for (let i = 1; i < lines.length; i++) {
+      const values = lines[i].split(';').map(v => v.trim());
+      if (values.length < 6) continue;
+      
+      const getValue = (key: string) => {
+        const idx = headers.findIndex(h => h.toLowerCase() === key.toLowerCase());
+        return idx >= 0 ? values[idx] : '';
+      };
+      
+      const genderRaw = getValue('Gender').toLowerCase();
+      let gender: 'male' | 'female' | 'diverse' = 'diverse';
+      if (['male', 'm', 'männlich'].includes(genderRaw)) gender = 'male';
+      else if (['female', 'f', 'weiblich'].includes(genderRaw)) gender = 'female';
+      else if (['diverse', 'd', 'divers'].includes(genderRaw)) gender = 'diverse';
+      
+      const baseSalary = parseFloat(getValue('BaseSalary')) || 0;
+      const allowances = parseFloat(getValue('Allowances')) || 0;
+      const bonuses = parseFloat(getValue('Bonuses')) || 0;
+      const overtimePay = parseFloat(getValue('OvertimePay')) || 0;
+      
+      employees.push({
+        id: getValue('EmployeeID') || `EMP${i}`,
+        gender,
+        position: getValue('Position'),
+        organizationUnit: getValue('OrganizationUnit'),
+        manager: getValue('Manager'),
+        baseSalary,
+        allowances,
+        bonuses,
+        overtimePay,
+        totalComp: baseSalary + allowances + bonuses + overtimePay,
+        jobFamily: getValue('JobFamily') || undefined,
+        jobLevel: getValue('JobLevel') || undefined,
+      });
+    }
+    
+    return employees;
+  };
+
+  const handleFileUpload = useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    
     setUploadStatus('uploading');
-    setTimeout(() => {
-      setEmployees(mockEmployees);
-      setUploadStatus('success');
-    }, 1500);
+    
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      try {
+        const content = e.target?.result as string;
+        const parsedEmployees = parseCSV(content);
+        
+        if (parsedEmployees.length > 0) {
+          setEmployees(parsedEmployees);
+          setUploadStatus('success');
+        } else {
+          setUploadStatus('error');
+        }
+      } catch (err) {
+        console.error('CSV parse error:', err);
+        setUploadStatus('error');
+      }
+    };
+    reader.onerror = () => setUploadStatus('error');
+    reader.readAsText(file);
   }, [setEmployees]);
 
   const handleValidate = () => {
@@ -474,18 +529,25 @@ export default function Step0Upload() {
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <div
+            <label
+              htmlFor="csv-upload"
               className="flex flex-col items-center justify-center rounded-lg border-2 border-dashed border-border bg-muted/30 p-8 transition-colors hover:border-primary/50 hover:bg-muted/50 cursor-pointer"
-              onClick={handleFileUpload}
             >
               <FileText className="h-12 w-12 text-muted-foreground mb-4" />
               <p className="text-sm font-medium text-foreground">
                 Klicken Sie hier oder ziehen Sie eine Datei
               </p>
               <p className="text-xs text-muted-foreground mt-1">
-                CSV, XLS oder XLSX (max. 10MB)
+                CSV (max. 10MB)
               </p>
-            </div>
+              <input
+                id="csv-upload"
+                type="file"
+                accept=".csv"
+                className="hidden"
+                onChange={handleFileUpload}
+              />
+            </label>
 
             {uploadStatus === 'uploading' && (
               <div className="mt-4 flex items-center gap-2 text-sm text-muted-foreground">

@@ -6,6 +6,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { RequirementsProfileCard } from '@/components/employee/RequirementsProfileCard';
 import { ArrowLeft, User, Briefcase, TrendingUp, Calendar, Euro, Building2 } from 'lucide-react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 
@@ -339,6 +340,9 @@ export default function EmployeeProfilePage() {
               </div>
             </CardContent>
           </Card>
+
+          {/* Requirements Profile */}
+          <RequirementsProfileCard jobFamily={employee.jobFamily} jobLevel={employee.jobLevel} />
         </div>
       </main>
 

@@ -2,8 +2,10 @@ export interface Employee {
   id: string;
   gender: 'male' | 'female' | 'diverse';
   position: string;
-  jobFamily: string;
-  jobLevel: string;
+  jobFamily?: string; // Optional
+  jobLevel?: string; // Optional
+  organizationUnit?: string; // Neu: Organisationseinheit
+  manager?: string; // Neu: Vorgesetzter
   baseSalary: number;
   allowances: number;
   bonuses: number;
@@ -11,6 +13,19 @@ export interface Employee {
   totalComp: number;
   department?: string;
   country?: string;
+}
+
+export interface FieldValidation {
+  field: string;
+  status: 'valid' | 'warning' | 'error';
+  message?: string;
+}
+
+export interface RowValidation {
+  rowIndex: number;
+  employeeId: string;
+  fields: FieldValidation[];
+  overallStatus: 'valid' | 'warning' | 'error';
 }
 
 export interface JobFamily {

@@ -8,7 +8,6 @@ import { WizardStep } from '@/types/payequity';
 
 import Step0Upload from '@/components/wizard/steps/Step0Upload';
 import Step1JobArchitecture from '@/components/wizard/steps/Step1JobArchitecture';
-import Step2ComparisonGroups from '@/components/wizard/steps/Step2ComparisonGroups';
 import Step3CriteriaFramework from '@/components/wizard/steps/Step3CriteriaFramework';
 import Step4CriterionScales from '@/components/wizard/steps/Step4CriterionScales';
 import Step5JobProfiles from '@/components/wizard/steps/Step5JobProfiles';
@@ -16,7 +15,6 @@ import Step6Dashboard from '@/components/wizard/steps/Step6Dashboard';
 
 const stepLabels = [
   'Weiter zu Jobarchitektur',
-  'Weiter zu Vergleichsgruppen',
   'Weiter zu Kriterien-Framework',
   'Weiter zu Skalen',
   'Weiter zu Profilen',
@@ -29,7 +27,7 @@ export default function WizardPage() {
   const navigate = useNavigate();
 
   const handleNext = () => {
-    if (currentStep < 6) {
+    if (currentStep < 5) {
       setCurrentStep((currentStep + 1) as WizardStep);
     } else {
       navigate('/report');
@@ -55,14 +53,12 @@ export default function WizardPage() {
       case 1:
         return <Step1JobArchitecture />;
       case 2:
-        return <Step2ComparisonGroups />;
-      case 3:
         return <Step3CriteriaFramework />;
-      case 4:
+      case 3:
         return <Step4CriterionScales />;
-      case 5:
+      case 4:
         return <Step5JobProfiles />;
-      case 6:
+      case 5:
         return <Step6Dashboard />;
       default:
         return <Step0Upload />;

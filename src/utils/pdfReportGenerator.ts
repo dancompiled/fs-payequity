@@ -1,36 +1,14 @@
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
+import { Employee } from '@/types/payequity';
+import { calculateComparisonGroups, ComparisonGroupData } from '@/data/employeeData';
 
 interface ReportData {
   period: string;
   sections: string[];
   companyName?: string;
+  employees?: Employee[];
 }
-
-interface ComparisonGroup {
-  name: string;
-  jobFamily: string;
-  jobLevel: string;
-  employees: number;
-  maleCount: number;
-  femaleCount: number;
-  meanGpg: number;
-  medianGpg: number;
-  status: 'green' | 'yellow' | 'red';
-}
-
-// Mock data for report - in production this would come from context/API
-const mockComparisonGroups: ComparisonGroup[] = [
-  { name: 'Eng. Junior', jobFamily: 'Engineering', jobLevel: 'Junior', employees: 12, maleCount: 8, femaleCount: 4, meanGpg: 2.1, medianGpg: 1.8, status: 'green' },
-  { name: 'Eng. Mid', jobFamily: 'Engineering', jobLevel: 'Mid-Level', employees: 18, maleCount: 12, femaleCount: 6, meanGpg: 4.8, medianGpg: 4.2, status: 'yellow' },
-  { name: 'Eng. Senior', jobFamily: 'Engineering', jobLevel: 'Senior', employees: 22, maleCount: 16, femaleCount: 6, meanGpg: 7.2, medianGpg: 6.8, status: 'red' },
-  { name: 'Eng. Lead', jobFamily: 'Engineering', jobLevel: 'Lead', employees: 8, maleCount: 6, femaleCount: 2, meanGpg: 3.5, medianGpg: 3.1, status: 'yellow' },
-  { name: 'Sales Junior', jobFamily: 'Sales', jobLevel: 'Junior', employees: 6, maleCount: 3, femaleCount: 3, meanGpg: -1.2, medianGpg: -0.8, status: 'green' },
-  { name: 'Sales Senior', jobFamily: 'Sales', jobLevel: 'Senior', employees: 7, maleCount: 5, femaleCount: 2, meanGpg: 5.8, medianGpg: 5.2, status: 'red' },
-  { name: 'Sales Mgr', jobFamily: 'Sales', jobLevel: 'Manager', employees: 4, maleCount: 3, femaleCount: 1, meanGpg: 8.1, medianGpg: 7.5, status: 'red' },
-  { name: 'HR Spec', jobFamily: 'HR', jobLevel: 'Specialist', employees: 5, maleCount: 1, femaleCount: 4, meanGpg: -2.3, medianGpg: -1.9, status: 'green' },
-  { name: 'HR Mgr', jobFamily: 'HR', jobLevel: 'Manager', employees: 3, maleCount: 1, femaleCount: 2, meanGpg: 1.5, medianGpg: 1.2, status: 'green' },
-];
 
 export function generatePdfReport(data: ReportData): void {
   const doc = new jsPDF();
@@ -44,6 +22,11 @@ export function generatePdfReport(data: ReportData): void {
     month: 'long',
     day: 'numeric',
   });
+
+  // Calculate comparison groups from employees if provided
+  const comparisonGroups: ComparisonGroupData[] = data.employees 
+    ? calculateComparisonGroups(data.employees)
+    : [];
 
   // Helper function to add new page if needed
   const checkNewPage = (requiredSpace: number) => {
@@ -86,11 +69,14 @@ export function generatePdfReport(data: ReportData): void {
     doc.setFontSize(10);
     doc.setFont('helvetica', 'normal');
     
-    const totalEmployees = mockComparisonGroups.reduce((sum, g) => sum + g.employees, 0);
-    const totalMale = mockComparisonGroups.reduce((sum, g) => sum + g.maleCount, 0);
-    const totalFemale = mockComparisonGroups.reduce((sum, g) => sum + g.femaleCount, 0);
-    const avgGpg = mockComparisonGroups.reduce((sum, g) => sum + g.meanGpg, 0) / mockComparisonGroups.length;
-    const criticalGroups = mockComparisonGroups.filter(g => g.status === 'red').length;
+    const employees = data.employees || [];
+    const totalEmployees = employees.length;
+    const totalMale = employees.filter(e => e.gender === 'male').length;
+    const totalFemale = employees.filter(e => e.gender === 'female').length;
+    const avgGpg = comparisonGroups.length > 0 
+      ? comparisonGroups.reduce((sum, g) => sum + g.meanGpg, 0) / comparisonGroups.length 
+      : 0;
+    const criticalGroups = comparisonGroups.filter(g => g.status === 'red').length;
     
     const summaryText = [
       `Dieser Bericht analysiert den Gender Pay Gap gemäß der EU Pay Transparency Directive`,
@@ -98,9 +84,9 @@ export function generatePdfReport(data: ReportData): void {
       ``,
       `Überblick:`,
       `• Gesamtanzahl Mitarbeiter: ${totalEmployees}`,
-      `• Männliche Mitarbeiter: ${totalMale} (${((totalMale/totalEmployees)*100).toFixed(1)}%)`,
-      `• Weibliche Mitarbeiter: ${totalFemale} (${((totalFemale/totalEmployees)*100).toFixed(1)}%)`,
-      `• Anzahl Vergleichsgruppen: ${mockComparisonGroups.length}`,
+      `• Männliche Mitarbeiter: ${totalMale} (${totalEmployees > 0 ? ((totalMale/totalEmployees)*100).toFixed(1) : 0}%)`,
+      `• Weibliche Mitarbeiter: ${totalFemale} (${totalEmployees > 0 ? ((totalFemale/totalEmployees)*100).toFixed(1) : 0}%)`,
+      `• Anzahl Vergleichsgruppen: ${comparisonGroups.length}`,
       `• Durchschnittlicher GPG (Mean): ${avgGpg.toFixed(1)}%`,
       `• Kritische Abweichungen (>5%): ${criticalGroups} Gruppen`,
     ];
@@ -142,18 +128,20 @@ export function generatePdfReport(data: ReportData): void {
 
     // Status summary table
     const statusCounts = {
-      green: mockComparisonGroups.filter(g => g.status === 'green').length,
-      yellow: mockComparisonGroups.filter(g => g.status === 'yellow').length,
-      red: mockComparisonGroups.filter(g => g.status === 'red').length,
+      green: comparisonGroups.filter(g => g.status === 'green').length,
+      yellow: comparisonGroups.filter(g => g.status === 'yellow').length,
+      red: comparisonGroups.filter(g => g.status === 'red').length,
     };
+
+    const totalGroups = comparisonGroups.length || 1;
 
     autoTable(doc, {
       startY: yPos,
       head: [['Status', 'Anzahl Gruppen', 'Anteil']],
       body: [
-        ['OK (< 3%)', statusCounts.green.toString(), `${((statusCounts.green / mockComparisonGroups.length) * 100).toFixed(0)}%`],
-        ['Warnung (3-5%)', statusCounts.yellow.toString(), `${((statusCounts.yellow / mockComparisonGroups.length) * 100).toFixed(0)}%`],
-        ['Kritisch (> 5%)', statusCounts.red.toString(), `${((statusCounts.red / mockComparisonGroups.length) * 100).toFixed(0)}%`],
+        ['OK (< 3%)', statusCounts.green.toString(), `${((statusCounts.green / totalGroups) * 100).toFixed(0)}%`],
+        ['Warnung (3-5%)', statusCounts.yellow.toString(), `${((statusCounts.yellow / totalGroups) * 100).toFixed(0)}%`],
+        ['Kritisch (> 5%)', statusCounts.red.toString(), `${((statusCounts.red / totalGroups) * 100).toFixed(0)}%`],
       ],
       margin: { left: margin },
       styles: { fontSize: 9 },
@@ -176,7 +164,7 @@ export function generatePdfReport(data: ReportData): void {
     doc.text('Detaillierte Aufschlüsselung des GPG nach Job Family und Level:', margin, yPos);
     yPos += 8;
 
-    const tableData = mockComparisonGroups.map(g => [
+    const tableData = comparisonGroups.map(g => [
       g.name,
       g.employees.toString(),
       `${g.maleCount}/${g.femaleCount}`,

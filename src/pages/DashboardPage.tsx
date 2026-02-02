@@ -9,24 +9,12 @@ import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
 import { ActionsPanel } from '@/components/dashboard/ActionsPanel';
 import { useWizard } from '@/contexts/WizardContext';
+import { initialEmployeeData, calculateComparisonGroups } from '@/data/employeeData';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend, Cell } from 'recharts';
 import { 
   AlertTriangle, TrendingDown, TrendingUp, FileText, Filter, 
   ChevronDown, ChevronUp, Users, Building2, ClipboardList, Upload, ChevronRight, ArrowUpDown
 } from 'lucide-react';
-
-// Extended mock data with job family and level
-const mockChartData = [
-  { name: 'Eng. Junior', jobFamily: 'Engineering', jobLevel: 'Junior', mean: 2.1, median: 1.8, employees: 12 },
-  { name: 'Eng. Mid', jobFamily: 'Engineering', jobLevel: 'Mid-Level', mean: 4.8, median: 4.2, employees: 18 },
-  { name: 'Eng. Senior', jobFamily: 'Engineering', jobLevel: 'Senior', mean: 7.2, median: 6.8, employees: 22 },
-  { name: 'Eng. Lead', jobFamily: 'Engineering', jobLevel: 'Lead', mean: 3.5, median: 3.1, employees: 8 },
-  { name: 'Sales Junior', jobFamily: 'Sales', jobLevel: 'Junior', mean: -1.2, median: -0.8, employees: 6 },
-  { name: 'Sales Senior', jobFamily: 'Sales', jobLevel: 'Senior', mean: 5.8, median: 5.2, employees: 7 },
-  { name: 'Sales Mgr', jobFamily: 'Sales', jobLevel: 'Manager', mean: 8.1, median: 7.5, employees: 4 },
-  { name: 'HR Spec', jobFamily: 'HR', jobLevel: 'Specialist', mean: -2.3, median: -1.9, employees: 5 },
-  { name: 'HR Mgr', jobFamily: 'HR', jobLevel: 'Manager', mean: 1.5, median: 1.2, employees: 3 },
-];
 
 type SortField = 'name' | 'employees' | 'mean' | 'median' | 'status';
 type SortDirection = 'asc' | 'desc';
@@ -39,7 +27,7 @@ const getStatus = (gpg: number): 'green' | 'yellow' | 'red' => {
 };
 
 export default function DashboardPage() {
-  const { jobFamilies, employees } = useWizard();
+  const { jobFamilies, employees: contextEmployees } = useWizard();
   const navigate = useNavigate();
   const [selectedFamily, setSelectedFamily] = useState<string>('all');
   const [selectedLevel, setSelectedLevel] = useState<string>('all');
@@ -48,14 +36,34 @@ export default function DashboardPage() {
   const [sortDirection, setSortDirection] = useState<SortDirection>('asc');
   const [selectedBarIndex, setSelectedBarIndex] = useState<number | null>(null);
 
+  // Use context employees if available, otherwise use initial data
+  const currentEmployees = contextEmployees.length > 0 ? contextEmployees : initialEmployeeData;
+
+  // Calculate comparison groups from real employee data
+  const comparisonGroupsData = useMemo(() => {
+    return calculateComparisonGroups(currentEmployees);
+  }, [currentEmployees]);
+
+  // Transform to chart data format
+  const chartData = useMemo(() => {
+    return comparisonGroupsData.map(g => ({
+      name: g.name,
+      jobFamily: g.jobFamily,
+      jobLevel: g.jobLevel,
+      mean: g.meanGpg,
+      median: g.medianGpg,
+      employees: g.employees,
+    }));
+  }, [comparisonGroupsData]);
+
   // Filter data based on selected filters
   const filteredData = useMemo(() => {
-    return mockChartData.filter((row) => {
+    return chartData.filter((row) => {
       const matchesFamily = selectedFamily === 'all' || row.jobFamily === selectedFamily;
       const matchesLevel = selectedLevel === 'all' || row.jobLevel.toLowerCase().includes(selectedLevel.toLowerCase());
       return matchesFamily && matchesLevel;
     });
-  }, [selectedFamily, selectedLevel]);
+  }, [chartData, selectedFamily, selectedLevel]);
 
   // Compute alert groups from filtered data
   const alertGroups = useMemo(() => {
@@ -126,11 +134,11 @@ export default function DashboardPage() {
     }
   };
 
-  const handleAlertGroupClick = (group: typeof mockChartData[0]) => {
+  const handleAlertGroupClick = (group: typeof chartData[0]) => {
     navigate(`/employees?family=${encodeURIComponent(group.jobFamily)}&level=${encodeURIComponent(group.jobLevel)}`);
   };
 
-  const handleRowClick = (row: typeof mockChartData[0]) => {
+  const handleRowClick = (row: typeof chartData[0]) => {
     navigate(`/employees?family=${encodeURIComponent(row.jobFamily)}&level=${encodeURIComponent(row.jobLevel)}`);
   };
 
@@ -159,7 +167,7 @@ export default function DashboardPage() {
       title: 'Mitarbeiter',
       description: 'Übersicht aller Mitarbeiter und Profile',
       icon: Users,
-      count: employees.length || 156,
+      count: currentEmployees.length,
       path: '/employees',
       color: 'text-primary',
     },
@@ -190,9 +198,9 @@ export default function DashboardPage() {
 
   // Available job families for filter
   const availableFamilies = useMemo(() => {
-    const families = [...new Set(mockChartData.map((r) => r.jobFamily))];
+    const families = [...new Set(chartData.map((r) => r.jobFamily))];
     return families;
-  }, []);
+  }, [chartData]);
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
@@ -247,7 +255,7 @@ export default function DashboardPage() {
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="all">Alle Families</SelectItem>
-                    {availableFamilies.map((fam) => (
+                    {availableFamilies.map((fam: string) => (
                       <SelectItem key={fam} value={fam}>
                         {fam}
                       </SelectItem>

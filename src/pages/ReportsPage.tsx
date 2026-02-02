@@ -12,6 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useWizard } from '@/contexts/WizardContext';
 import { generatePdfReport } from '@/utils/pdfReportGenerator';
+import { initialEmployeeData } from '@/data/employeeData';
 import { toast } from 'sonner';
 import { 
   ArrowLeft, FileText, Download, Calendar, Clock, 
@@ -73,7 +74,10 @@ const reportSections = [
 
 export default function ReportsPage() {
   const navigate = useNavigate();
-  const { jobFamilies } = useWizard();
+  const { jobFamilies, employees: contextEmployees } = useWizard();
+  
+  // Use context employees if available, otherwise use initial data
+  const currentEmployees = contextEmployees.length > 0 ? contextEmployees : initialEmployeeData;
   const [selectedPeriod, setSelectedPeriod] = useState('2025');
   const [selectedFormat, setSelectedFormat] = useState('pdf');
   const [selectedSections, setSelectedSections] = useState<string[]>(['summary', 'gpg_analysis', 'comparison_groups']);
@@ -262,6 +266,7 @@ export default function ReportsPage() {
                           generatePdfReport({
                             period: selectedPeriod,
                             sections: selectedSections,
+                            employees: currentEmployees,
                           });
                           toast.success('PDF-Report wurde generiert und heruntergeladen');
                         } else {

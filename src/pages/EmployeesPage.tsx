@@ -12,33 +12,23 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Label } from '@/components/ui/label';
 import { useWizard } from '@/contexts/WizardContext';
 import { CsvUploadDialog } from '@/components/employees/CsvUploadDialog';
+import { initialEmployeeData } from '@/data/employeeData';
+import { Employee } from '@/types/payequity';
 import { Search, Users, ArrowLeft, ChevronRight, Filter, Plus, ChevronUp, ChevronDown, ArrowUpDown, TrendingUp, TrendingDown, Minus } from 'lucide-react';
 import { toast } from 'sonner';
 
-// Extended mock employee data with salary breakdown and manager
-const initialEmployees = [
-  { id: 'E001', name: 'Anna Schmidt', gender: 'female', position: 'Senior Developer', jobFamily: 'Engineering', jobLevel: 'Senior', department: 'IT', manager: 'Thomas Fischer', baseSalary: 72000, allowances: 3000, bonuses: 8000, overtimePay: 2000, totalComp: 85000, marketReference: 82000, startDate: '2019-03-15' },
-  { id: 'E002', name: 'Max Müller', gender: 'male', position: 'Developer', jobFamily: 'Engineering', jobLevel: 'Mid-Level', department: 'IT', manager: 'Anna Schmidt', baseSalary: 55000, allowances: 2000, bonuses: 6000, overtimePay: 2000, totalComp: 65000, marketReference: 63000, startDate: '2021-06-01' },
-  { id: 'E003', name: 'Lisa Weber', gender: 'female', position: 'Sales Manager', jobFamily: 'Sales', jobLevel: 'Manager', department: 'Sales', manager: null, baseSalary: 75000, allowances: 5000, bonuses: 10000, overtimePay: 2000, totalComp: 92000, marketReference: 95000, startDate: '2018-01-10' },
-  { id: 'E004', name: 'Thomas Fischer', gender: 'male', position: 'Lead Developer', jobFamily: 'Engineering', jobLevel: 'Lead', department: 'IT', manager: null, baseSalary: 88000, allowances: 5000, bonuses: 10000, overtimePay: 2000, totalComp: 105000, marketReference: 102000, startDate: '2016-09-20' },
-  { id: 'E005', name: 'Julia Bauer', gender: 'female', position: 'HR Specialist', jobFamily: 'HR', jobLevel: 'Specialist', department: 'HR', manager: 'Daniel Hoffmann', baseSalary: 45000, allowances: 2000, bonuses: 6000, overtimePay: 2000, totalComp: 55000, marketReference: 54000, startDate: '2022-02-28' },
-  { id: 'E006', name: 'Michael Wagner', gender: 'male', position: 'Senior Sales', jobFamily: 'Sales', jobLevel: 'Senior', department: 'Sales', manager: 'Lisa Weber', baseSalary: 62000, allowances: 4000, bonuses: 10000, overtimePay: 2000, totalComp: 78000, marketReference: 76000, startDate: '2020-04-15' },
-  { id: 'E007', name: 'Sarah Koch', gender: 'female', position: 'Junior Developer', jobFamily: 'Engineering', jobLevel: 'Junior', department: 'IT', manager: 'Anna Schmidt', baseSalary: 40000, allowances: 2000, bonuses: 4000, overtimePay: 2000, totalComp: 48000, marketReference: 46000, startDate: '2023-08-01' },
-  { id: 'E008', name: 'Daniel Hoffmann', gender: 'male', position: 'HR Manager', jobFamily: 'HR', jobLevel: 'Manager', department: 'HR', manager: null, baseSalary: 62000, allowances: 3000, bonuses: 8000, overtimePay: 2000, totalComp: 75000, marketReference: 74000, startDate: '2017-11-05' },
-  { id: 'E009', name: 'Laura Schulz', gender: 'female', position: 'Developer', jobFamily: 'Engineering', jobLevel: 'Mid-Level', department: 'IT', manager: 'Anna Schmidt', baseSalary: 52000, allowances: 2000, bonuses: 6000, overtimePay: 2000, totalComp: 62000, marketReference: 63000, startDate: '2021-09-12' },
-  { id: 'E010', name: 'Markus Becker', gender: 'male', position: 'Junior Sales', jobFamily: 'Sales', jobLevel: 'Junior', department: 'Sales', manager: 'Michael Wagner', baseSalary: 38000, allowances: 2000, bonuses: 3000, overtimePay: 2000, totalComp: 45000, marketReference: 44000, startDate: '2024-01-15' },
-];
-
-type Employee = typeof initialEmployees[0];
 type SortField = 'id' | 'name' | 'gender' | 'position' | 'jobFamily' | 'jobLevel' | 'manager' | 'baseSalary' | 'totalComp' | 'marketReference';
 type SortDirection = 'asc' | 'desc';
 
 export default function EmployeesPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const { jobFamilies } = useWizard();
+  const { jobFamilies, employees: contextEmployees, setEmployees: setContextEmployees } = useWizard();
   
-  const [employees, setEmployees] = useState(initialEmployees);
+  // Use context employees if available, otherwise use initial data
+  const [employees, setEmployees] = useState<Employee[]>(
+    contextEmployees.length > 0 ? contextEmployees : initialEmployeeData
+  );
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedFamily, setSelectedFamily] = useState<string>(searchParams.get('family') || 'all');
   const [selectedLevel, setSelectedLevel] = useState<string>(searchParams.get('level') || 'all');
@@ -157,12 +147,12 @@ export default function EmployeesPage() {
     const employeeToAdd: Employee = {
       id: newId,
       name: newEmployee.name.trim(),
-      gender: newEmployee.gender,
+      gender: newEmployee.gender as 'male' | 'female' | 'diverse',
       position: newEmployee.position.trim(),
       jobFamily: newEmployee.jobFamily,
       jobLevel: newEmployee.jobLevel,
       department: newEmployee.department.trim(),
-      manager: newEmployee.manager || null,
+      manager: newEmployee.manager || undefined,
       baseSalary: newEmployee.baseSalary,
       allowances: newEmployee.allowances,
       bonuses: newEmployee.bonuses,
@@ -224,7 +214,13 @@ export default function EmployeesPage() {
                 {genderStats.female} weiblich
               </Badge>
               <CsvUploadDialog 
-                onImport={(imported) => setEmployees([...employees, ...imported])}
+                onImport={(imported) => {
+                  const typedImported = imported.map(emp => ({
+                    ...emp,
+                    gender: emp.gender as 'male' | 'female' | 'diverse'
+                  }));
+                  setEmployees([...employees, ...typedImported]);
+                }}
                 existingEmployeeCount={employees.length}
               />
               <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>

@@ -63,10 +63,14 @@ export default function EmployeesPage() {
   // Filter employees
   const filteredEmployees = useMemo(() => {
     return employees.filter((emp) => {
-      const matchesSearch = emp.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        emp.id.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        emp.position.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        (emp.manager?.toLowerCase().includes(searchTerm.toLowerCase()) ?? false);
+      const searchLower = searchTerm.toLowerCase();
+      const matchesSearch = searchTerm === '' || 
+        (emp.name?.toLowerCase().includes(searchLower) ?? false) ||
+        (emp.id?.toLowerCase().includes(searchLower) ?? false) ||
+        (emp.position?.toLowerCase().includes(searchLower) ?? false) ||
+        (emp.manager?.toLowerCase().includes(searchLower) ?? false) ||
+        (emp.jobFamily?.toLowerCase().includes(searchLower) ?? false) ||
+        (emp.department?.toLowerCase().includes(searchLower) ?? false);
       const matchesFamily = selectedFamily === 'all' || emp.jobFamily === selectedFamily;
       const matchesLevel = selectedLevel === 'all' || emp.jobLevel === selectedLevel;
       const matchesGender = selectedGender === 'all' || emp.gender === selectedGender;

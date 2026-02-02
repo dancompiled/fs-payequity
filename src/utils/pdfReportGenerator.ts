@@ -1,13 +1,5 @@
 import jsPDF from 'jspdf';
-import 'jspdf-autotable';
-
-// Extend jsPDF type to include autoTable
-declare module 'jspdf' {
-  interface jsPDF {
-    autoTable: (options: any) => jsPDF;
-    lastAutoTable: { finalY: number };
-  }
-}
+import autoTable from 'jspdf-autotable';
 
 interface ReportData {
   period: string;
@@ -155,7 +147,7 @@ export function generatePdfReport(data: ReportData): void {
       red: mockComparisonGroups.filter(g => g.status === 'red').length,
     };
 
-    doc.autoTable({
+    autoTable(doc, {
       startY: yPos,
       head: [['Status', 'Anzahl Gruppen', 'Anteil']],
       body: [
@@ -168,7 +160,7 @@ export function generatePdfReport(data: ReportData): void {
       headStyles: { fillColor: [59, 130, 246] },
     });
 
-    yPos = doc.lastAutoTable.finalY + 15;
+    yPos = (doc as any).lastAutoTable.finalY + 15;
   }
 
   // Comparison Groups Section
@@ -193,7 +185,7 @@ export function generatePdfReport(data: ReportData): void {
       g.status === 'green' ? 'OK' : g.status === 'yellow' ? 'Warnung' : 'Kritisch',
     ]);
 
-    doc.autoTable({
+    autoTable(doc, {
       startY: yPos,
       head: [['Gruppe', 'MA', 'M/W', 'Mean GPG', 'Median GPG', 'Status']],
       body: tableData,
@@ -204,22 +196,22 @@ export function generatePdfReport(data: ReportData): void {
         3: { halign: 'right' },
         4: { halign: 'right' },
       },
-      didParseCell: (data: any) => {
-        if (data.section === 'body' && data.column.index === 5) {
-          const value = data.cell.raw;
+      didParseCell: (cellData: any) => {
+        if (cellData.section === 'body' && cellData.column.index === 5) {
+          const value = cellData.cell.raw;
           if (value === 'Kritisch') {
-            data.cell.styles.textColor = [220, 38, 38];
-            data.cell.styles.fontStyle = 'bold';
+            cellData.cell.styles.textColor = [220, 38, 38];
+            cellData.cell.styles.fontStyle = 'bold';
           } else if (value === 'Warnung') {
-            data.cell.styles.textColor = [234, 179, 8];
+            cellData.cell.styles.textColor = [234, 179, 8];
           } else {
-            data.cell.styles.textColor = [34, 197, 94];
+            cellData.cell.styles.textColor = [34, 197, 94];
           }
         }
       },
     });
 
-    yPos = doc.lastAutoTable.finalY + 15;
+    yPos = (doc as any).lastAutoTable.finalY + 15;
   }
 
   // Methodology Section

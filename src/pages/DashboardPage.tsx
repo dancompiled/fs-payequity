@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
+import { ActionsPanel } from '@/components/dashboard/ActionsPanel';
 import { useWizard } from '@/contexts/WizardContext';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend, Cell } from 'recharts';
 import { 
@@ -336,6 +337,17 @@ export default function DashboardPage() {
               </CardContent>
             </Card>
           )}
+
+          {/* Actions Panel */}
+          <ActionsPanel 
+            criticalGroups={alertGroups.map(g => ({
+              name: g.name,
+              jobFamily: g.jobFamily,
+              jobLevel: g.jobLevel,
+              gpg: g.mean,
+              employees: g.employees,
+            }))}
+          />
 
           {/* Charts */}
           <div className="grid gap-6 lg:grid-cols-2">

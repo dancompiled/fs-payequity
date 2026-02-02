@@ -11,6 +11,7 @@ import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { useWizard } from '@/contexts/WizardContext';
+import { CsvUploadDialog } from '@/components/employees/CsvUploadDialog';
 import { Search, Users, ArrowLeft, ChevronRight, Filter, Plus, ChevronUp, ChevronDown, ArrowUpDown, TrendingUp, TrendingDown, Minus } from 'lucide-react';
 import { toast } from 'sonner';
 
@@ -222,6 +223,10 @@ export default function EmployeesPage() {
                 <Users className="mr-1 h-3 w-3" />
                 {genderStats.female} weiblich
               </Badge>
+              <CsvUploadDialog 
+                onImport={(imported) => setEmployees([...employees, ...imported])}
+                existingEmployeeCount={employees.length}
+              />
               <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
                 <DialogTrigger asChild>
                   <Button>

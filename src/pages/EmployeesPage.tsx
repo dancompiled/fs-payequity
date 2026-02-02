@@ -185,7 +185,7 @@ export default function EmployeesPage() {
     toast.success(`Mitarbeiter ${employeeToAdd.name} wurde hinzugefügt`);
   };
 
-  const formatCurrency = (value: number) => `€${value.toLocaleString('de-DE')}`;
+  const formatCurrency = (value: number | undefined) => `€${(value ?? 0).toLocaleString('de-DE')}`;
 
   return (
     <div className="flex min-h-screen flex-col bg-background">

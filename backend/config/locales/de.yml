@@ -1,0 +1,8 @@
+de:
+  errors:
+    unauthorized: "Nicht autorisiert"
+    invalid_credentials: "Ungültige E-Mail oder Passwort"
+    logged_out: "Abgemeldet"
+    no_file_provided: "Keine Datei angegeben"
+    csv_no_data: "CSV-Datei enthält keine Daten"
+    missing_employee_id: "Mitarbeiter-ID fehlt"

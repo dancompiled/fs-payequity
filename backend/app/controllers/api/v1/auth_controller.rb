@@ -26,7 +26,7 @@ module Api
             user: UserBlueprint.render_as_hash(user)
           }
         else
-          render json: { error: "Invalid email or password" }, status: :unauthorized
+          render json: { error: I18n.t('errors.invalid_credentials') }, status: :unauthorized
         end
       end
 
@@ -39,7 +39,7 @@ module Api
           ip_address: request.remote_ip
         )
 
-        render json: { message: "Logged out" }
+        render json: { message: I18n.t('errors.logged_out') }
       end
 
       def me

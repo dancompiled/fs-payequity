@@ -1,5 +1,7 @@
 import { useState, useMemo } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import { useFormatting } from '@/hooks/useFormatting';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -37,6 +39,8 @@ interface MappedEmployee {
 }
 
 export default function EmployeesPage() {
+  const { t } = useTranslation(['employees', 'common']);
+  const { formatCurrency } = useFormatting();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { data: apiFamilies } = useJobFamilies();
@@ -205,22 +209,20 @@ export default function EmployeesPage() {
         bonuses: 0,
         overtime_pay: 0,
       });
-      toast.success('Mitarbeiter wurde hinzugefügt');
+      toast.success(t('addDialog.addSuccess'));
     } catch (err: any) {
-      toast.error(err.message || 'Fehler beim Hinzufügen');
+      toast.error(err.message || t('addDialog.addError'));
     }
   };
 
   const handleCsvImport = async (file: File) => {
     try {
       await importCsvMutation.mutateAsync(file);
-      toast.success('CSV-Import erfolgreich');
+      toast.success(t('csvImportSuccess'));
     } catch (err: any) {
-      toast.error(err.message || 'CSV-Import fehlgeschlagen');
+      toast.error(err.message || t('csvImportError'));
     }
   };
-
-  const formatCurrency = (value: number) => `€${value.toLocaleString('de-DE')}`;
 
   const selectedFamilyLevels = jobFamilies.find(f => f.id === newEmployee.job_family_id)?.levels || [];
 
@@ -240,19 +242,19 @@ export default function EmployeesPage() {
 
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-3xl font-bold text-foreground">Mitarbeiter-Übersicht</h1>
+              <h1 className="text-3xl font-bold text-foreground">{t('title')}</h1>
               <p className="mt-1 text-muted-foreground">
-                {filteredEmployees.length} von {employees.length} Mitarbeiter angezeigt
+                {t('shown', { filtered: filteredEmployees.length, total: employees.length })}
               </p>
             </div>
             <div className="flex items-center gap-4">
               <Badge variant="outline" className="text-sm">
                 <Users className="mr-1 h-3 w-3" />
-                {genderStats.male} männlich
+                {t('maleCount', { count: genderStats.male })}
               </Badge>
               <Badge variant="outline" className="text-sm">
                 <Users className="mr-1 h-3 w-3" />
-                {genderStats.female} weiblich
+                {t('femaleCount', { count: genderStats.female })}
               </Badge>
               <label className="cursor-pointer">
                 <Button variant="outline" asChild>
@@ -276,20 +278,20 @@ export default function EmployeesPage() {
                 <DialogTrigger asChild>
                   <Button>
                     <Plus className="mr-2 h-4 w-4" />
-                    Mitarbeiter hinzufügen
+                    {t('addEmployee')}
                   </Button>
                 </DialogTrigger>
                 <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
                   <DialogHeader>
-                    <DialogTitle>Neuen Mitarbeiter hinzufügen</DialogTitle>
+                    <DialogTitle>{t('addDialog.title')}</DialogTitle>
                     <DialogDescription>
-                      Geben Sie die Daten des neuen Mitarbeiters ein.
+                      {t('addDialog.description')}
                     </DialogDescription>
                   </DialogHeader>
                   <div className="grid gap-4 py-4">
                     <div className="grid grid-cols-2 gap-4">
                       <div className="space-y-2">
-                        <Label htmlFor="employee_code">Mitarbeiter-Code *</Label>
+                        <Label htmlFor="employee_code">{t('addDialog.employeeCode')}</Label>
                         <Input
                           id="employee_code"
                           value={newEmployee.employee_code}
@@ -298,7 +300,7 @@ export default function EmployeesPage() {
                         />
                       </div>
                       <div className="space-y-2">
-                        <Label htmlFor="gender">Geschlecht *</Label>
+                        <Label htmlFor="gender">{t('addDialog.genderLabel')}</Label>
                         <Select
                           value={newEmployee.gender}
                           onValueChange={(val: 'male' | 'female' | 'diverse') => setNewEmployee({ ...newEmployee, gender: val })}
@@ -307,9 +309,9 @@ export default function EmployeesPage() {
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="male">Männlich</SelectItem>
-                            <SelectItem value="female">Weiblich</SelectItem>
-                            <SelectItem value="diverse">Divers</SelectItem>
+                            <SelectItem value="male">{t('common:gender.male')}</SelectItem>
+                            <SelectItem value="female">{t('common:gender.female')}</SelectItem>
+                            <SelectItem value="diverse">{t('common:gender.diverse')}</SelectItem>
                           </SelectContent>
                         </Select>
                       </div>
@@ -317,7 +319,7 @@ export default function EmployeesPage() {
 
                     <div className="grid grid-cols-2 gap-4">
                       <div className="space-y-2">
-                        <Label htmlFor="position">Position *</Label>
+                        <Label htmlFor="position">{t('addDialog.position')}</Label>
                         <Input
                           id="position"
                           value={newEmployee.position}
@@ -326,7 +328,7 @@ export default function EmployeesPage() {
                         />
                       </div>
                       <div className="space-y-2">
-                        <Label htmlFor="department">Abteilung</Label>
+                        <Label htmlFor="department">{t('addDialog.department')}</Label>
                         <Input
                           id="department"
                           value={newEmployee.department}
@@ -338,7 +340,7 @@ export default function EmployeesPage() {
 
                     <div className="grid grid-cols-3 gap-4">
                       <div className="space-y-2">
-                        <Label>Job Family</Label>
+                        <Label>{t('addDialog.jobFamily')}</Label>
                         <Select
                           value={newEmployee.job_family_id || 'none'}
                           onValueChange={(val) => setNewEmployee({ ...newEmployee, job_family_id: val === 'none' ? '' : val, job_level_id: '' })}
@@ -347,7 +349,7 @@ export default function EmployeesPage() {
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="none">Keine</SelectItem>
+                            <SelectItem value="none">{t('addDialog.none')}</SelectItem>
                             {jobFamilies.map((fam) => (
                               <SelectItem key={fam.id} value={fam.id}>{fam.name}</SelectItem>
                             ))}
@@ -355,7 +357,7 @@ export default function EmployeesPage() {
                         </Select>
                       </div>
                       <div className="space-y-2">
-                        <Label>Job Level</Label>
+                        <Label>{t('addDialog.jobLevel')}</Label>
                         <Select
                           value={newEmployee.job_level_id || 'none'}
                           onValueChange={(val) => setNewEmployee({ ...newEmployee, job_level_id: val === 'none' ? '' : val })}
@@ -364,7 +366,7 @@ export default function EmployeesPage() {
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="none">Kein Level</SelectItem>
+                            <SelectItem value="none">{t('addDialog.noLevel')}</SelectItem>
                             {selectedFamilyLevels.map((lvl) => (
                               <SelectItem key={lvl.id} value={lvl.id}>{lvl.name}</SelectItem>
                             ))}
@@ -372,7 +374,7 @@ export default function EmployeesPage() {
                         </Select>
                       </div>
                       <div className="space-y-2">
-                        <Label>Manager</Label>
+                        <Label>{t('addDialog.managerLabel')}</Label>
                         <Input
                           value={newEmployee.manager}
                           onChange={(e) => setNewEmployee({ ...newEmployee, manager: e.target.value })}
@@ -382,10 +384,10 @@ export default function EmployeesPage() {
                     </div>
 
                     <div className="border-t pt-4">
-                      <h4 className="font-medium mb-3">Vergütung</h4>
+                      <h4 className="font-medium mb-3">{t('addDialog.compensation')}</h4>
                       <div className="grid grid-cols-2 gap-4">
                         <div className="space-y-2">
-                          <Label>Grundgehalt (€) *</Label>
+                          <Label>{t('addDialog.baseSalaryLabel')}</Label>
                           <Input
                             type="number"
                             value={newEmployee.base_salary || ''}
@@ -394,7 +396,7 @@ export default function EmployeesPage() {
                           />
                         </div>
                         <div className="space-y-2">
-                          <Label>Zulagen (€)</Label>
+                          <Label>{t('addDialog.allowancesLabel')}</Label>
                           <Input
                             type="number"
                             value={newEmployee.allowances || ''}
@@ -403,7 +405,7 @@ export default function EmployeesPage() {
                           />
                         </div>
                         <div className="space-y-2">
-                          <Label>Boni (€)</Label>
+                          <Label>{t('addDialog.bonusesLabel')}</Label>
                           <Input
                             type="number"
                             value={newEmployee.bonuses || ''}
@@ -412,7 +414,7 @@ export default function EmployeesPage() {
                           />
                         </div>
                         <div className="space-y-2">
-                          <Label>Überstunden (€)</Label>
+                          <Label>{t('addDialog.overtimeLabel')}</Label>
                           <Input
                             type="number"
                             value={newEmployee.overtime_pay || ''}
@@ -424,7 +426,7 @@ export default function EmployeesPage() {
                     </div>
 
                     <div className="rounded-lg bg-muted p-3">
-                      <p className="text-sm text-muted-foreground">Berechnete Gesamtvergütung:</p>
+                      <p className="text-sm text-muted-foreground">{t('addDialog.calculatedTotal')}</p>
                       <p className="text-xl font-bold">
                         {formatCurrency(newEmployee.base_salary + newEmployee.allowances + newEmployee.bonuses + newEmployee.overtime_pay)}
                       </p>
@@ -432,14 +434,14 @@ export default function EmployeesPage() {
                   </div>
                   <DialogFooter>
                     <Button variant="outline" onClick={() => setIsAddDialogOpen(false)}>
-                      Abbrechen
+                      {t('common:actions.cancel')}
                     </Button>
                     <Button
                       onClick={handleAddEmployee}
                       disabled={!newEmployee.employee_code || !newEmployee.position || newEmployee.base_salary <= 0 || createMutation.isPending}
                     >
                       {createMutation.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-                      Hinzufügen
+                      {t('common:actions.add')}
                     </Button>
                   </DialogFooter>
                 </DialogContent>
@@ -453,12 +455,12 @@ export default function EmployeesPage() {
               <div className="flex flex-wrap items-center gap-4">
                 <div className="flex items-center gap-2">
                   <Filter className="h-4 w-4 text-muted-foreground" />
-                  <span className="text-sm font-medium">Filter:</span>
+                  <span className="text-sm font-medium">{t('common:filter.label')}</span>
                 </div>
                 <div className="relative flex-1 max-w-sm">
                   <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                   <Input
-                    placeholder="Name, ID, Position oder Manager suchen..."
+                    placeholder={t('searchPlaceholder')}
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
                     className="pl-10"
@@ -469,7 +471,7 @@ export default function EmployeesPage() {
                     <SelectValue placeholder="Job Family" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="all">Alle Families</SelectItem>
+                    <SelectItem value="all">{t('common:filter.allFamilies')}</SelectItem>
                     {availableFamilies.map((fam) => (
                       <SelectItem key={fam} value={fam}>
                         {fam}
@@ -482,7 +484,7 @@ export default function EmployeesPage() {
                     <SelectValue placeholder="Level" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="all">Alle Levels</SelectItem>
+                    <SelectItem value="all">{t('common:filter.allLevels')}</SelectItem>
                     {availableLevels.map((lvl) => (
                       <SelectItem key={lvl} value={lvl}>
                         {lvl}
@@ -495,10 +497,10 @@ export default function EmployeesPage() {
                     <SelectValue placeholder="Geschlecht" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="all">Alle</SelectItem>
-                    <SelectItem value="male">Männlich</SelectItem>
-                    <SelectItem value="female">Weiblich</SelectItem>
-                    <SelectItem value="diverse">Divers</SelectItem>
+                    <SelectItem value="all">{t('common:filter.all')}</SelectItem>
+                    <SelectItem value="male">{t('common:gender.male')}</SelectItem>
+                    <SelectItem value="female">{t('common:gender.female')}</SelectItem>
+                    <SelectItem value="diverse">{t('common:gender.diverse')}</SelectItem>
                   </SelectContent>
                 </Select>
                 {(selectedFamily !== 'all' || selectedLevel !== 'all' || selectedGender !== 'all' || searchTerm) && (
@@ -512,7 +514,7 @@ export default function EmployeesPage() {
                       setSearchTerm('');
                     }}
                   >
-                    Filter zurücksetzen
+                    {t('common:filter.reset')}
                   </Button>
                 )}
               </div>
@@ -524,7 +526,7 @@ export default function EmployeesPage() {
             <Card className="card-shadow">
               <CardContent className="flex items-center justify-center py-12">
                 <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
-                <span className="ml-3 text-muted-foreground">Lade Mitarbeiterdaten...</span>
+                <span className="ml-3 text-muted-foreground">{t('loadingEmployees')}</span>
               </CardContent>
             </Card>
           )}
@@ -533,8 +535,8 @@ export default function EmployeesPage() {
           {!isLoading && (
             <Card className="card-shadow">
               <CardHeader>
-                <CardTitle>Mitarbeiterliste</CardTitle>
-                <CardDescription>Klicken Sie auf eine Spaltenüberschrift zum Sortieren, auf eine Zeile für Details</CardDescription>
+                <CardTitle>{t('employeeList')}</CardTitle>
+                <CardDescription>{t('listDescription')}</CardDescription>
               </CardHeader>
               <CardContent>
                 <div className="overflow-x-auto">
@@ -542,17 +544,17 @@ export default function EmployeesPage() {
                     <TableHeader>
                       <TableRow>
                         <SortableHeader field="id">ID</SortableHeader>
-                        <SortableHeader field="gender">Geschl.</SortableHeader>
+                        <SortableHeader field="gender">{t('table.gender')}</SortableHeader>
                         <SortableHeader field="position">Position</SortableHeader>
                         <SortableHeader field="jobFamily">Job Family</SortableHeader>
                         <SortableHeader field="jobLevel">Level</SortableHeader>
                         <SortableHeader field="manager">Manager</SortableHeader>
-                        <SortableHeader field="baseSalary" className="text-right">Grundgehalt</SortableHeader>
-                        <TableHead className="text-right">Zulagen</TableHead>
-                        <TableHead className="text-right">Boni</TableHead>
-                        <TableHead className="text-right">Überstd.</TableHead>
-                        <SortableHeader field="totalComp" className="text-right">Gesamt</SortableHeader>
-                        <TableHead className="text-center">Vgl.</TableHead>
+                        <SortableHeader field="baseSalary" className="text-right">{t('table.baseSalary')}</SortableHeader>
+                        <TableHead className="text-right">{t('table.allowances')}</TableHead>
+                        <TableHead className="text-right">{t('table.bonuses')}</TableHead>
+                        <TableHead className="text-right">{t('table.overtime')}</TableHead>
+                        <SortableHeader field="totalComp" className="text-right">{t('table.total')}</SortableHeader>
+                        <TableHead className="text-center">{t('table.comparison')}</TableHead>
                         <TableHead />
                       </TableRow>
                     </TableHeader>
@@ -612,7 +614,7 @@ export default function EmployeesPage() {
                 </div>
                 {sortedEmployees.length === 0 && !isLoading && (
                   <div className="py-12 text-center text-muted-foreground">
-                    Keine Mitarbeiter gefunden
+                    {t('noEmployees')}
                   </div>
                 )}
               </CardContent>

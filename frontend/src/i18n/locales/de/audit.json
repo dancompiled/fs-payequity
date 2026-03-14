@@ -1,0 +1,41 @@
+{
+  "title": "Audit Center",
+  "subtitle": "Vollständige Protokollierung aller Systemaktivitäten",
+  "userFilter": "Benutzer",
+  "allUsers": "Alle Benutzer",
+  "typeFilter": "Typ",
+  "allTypes": "Alle Typen",
+  "types": {
+    "upload": "Upload",
+    "edit": "Bearbeitung",
+    "create": "Erstellen",
+    "update": "Update",
+    "delete": "Löschung",
+    "generate": "Report",
+    "login": "Login"
+  },
+  "loading": "Lade Audit-Ereignisse...",
+  "activityLog": "Aktivitätsprotokoll",
+  "eventsFound": "{{count}} Ereignisse gefunden",
+  "csvExport": "CSV exportieren",
+  "noEvents": "Keine Audit-Ereignisse gefunden",
+  "table": {
+    "timestamp": "Zeitstempel",
+    "user": "Benutzer",
+    "action": "Aktion",
+    "target": "Ziel",
+    "type": "Typ"
+  },
+  "documents": {
+    "title": "Dokumente",
+    "description": "Richtlinien und Methodendokumentation",
+    "upload": "Dokument hochladen",
+    "noDocuments": "Keine Dokumente vorhanden"
+  },
+  "stats": {
+    "title": "Aktivitäts-Statistik",
+    "today": "Heute",
+    "thisWeek": "Diese Woche",
+    "thisMonth": "Dieser Monat"
+  }
+}

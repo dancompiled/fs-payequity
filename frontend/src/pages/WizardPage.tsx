@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { Header } from '@/components/layout/Header';
 import { ProgressBar } from '@/components/wizard/ProgressBar';
 import { StepNavigation } from '@/components/wizard/StepNavigation';
@@ -11,17 +12,18 @@ import Step3CriteriaFramework from '@/components/wizard/steps/Step3CriteriaFrame
 import Step4CriterionScales from '@/components/wizard/steps/Step4CriterionScales';
 import Step5JobProfiles from '@/components/wizard/steps/Step5JobProfiles';
 
-const stepLabels = [
-  'Weiter zu Jobarchitektur',
-  'Weiter zu Skalen',
-  'Weiter zu Kriterien',
-  'Weiter zu Profilen',
-  'Fertig',
-];
-
 export default function WizardPage() {
+  const { t } = useTranslation('wizard');
   const { currentStep, setCurrentStep } = useWizard();
   const navigate = useNavigate();
+
+  const stepLabels = [
+    t('nextLabels.toJobArchitecture'),
+    t('nextLabels.toScales'),
+    t('nextLabels.toCriteria'),
+    t('nextLabels.toProfiles'),
+    t('nextLabels.finish'),
+  ];
 
   const handleNext = () => {
     if (currentStep < 4) {

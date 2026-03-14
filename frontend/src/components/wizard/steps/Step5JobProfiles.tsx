@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Badge } from '@/components/ui/badge';
@@ -30,16 +31,10 @@ interface ProfileData {
   totalAverage: number;
 }
 
-const levelLabels = [
-  'Elementar',
-  'Grundlegend', 
-  'Vertieft',
-  'Komplex',
-  'Übergreifend'
-];
+const levelLabelKeys = ['1', '2', '3', '4', '5'] as const;
 
 // Generate mock profile data
-const generateInitialProfiles = (): ProfileData[] => {
+const generateInitialProfiles = (t: (key: string) => string): ProfileData[] => {
   const profiles: ProfileData[] = [];
   const families = [
     { name: 'Engineering', levels: ['Junior', 'Mid-Level', 'Senior', 'Lead'] },
@@ -58,47 +53,47 @@ const generateInitialProfiles = (): ProfileData[] => {
         dimensions: [
           {
             dimensionId: 'skills',
-            dimensionName: 'Kompetenzen',
+            dimensionName: t('dimensions.skills'),
             icon: <Brain className="h-4 w-4" />,
             subCriteria: [
-              { subCriterionId: 's1', subCriterionName: 'Fachliche Qualifikation', value: Math.min(baseValue, 5) },
-              { subCriterionId: 's2', subCriterionName: 'Berufserfahrung', value: Math.min(baseValue, 5) },
-              { subCriterionId: 's3', subCriterionName: 'Sprachkenntnisse', value: Math.max(baseValue - 1, 1) },
-              { subCriterionId: 's4', subCriterionName: 'IT-Kenntnisse', value: family.name === 'Engineering' ? Math.min(baseValue + 1, 5) : baseValue - 1 },
+              { subCriterionId: 's1', subCriterionName: t('subCriteria.technicalQualification'), value: Math.min(baseValue, 5) },
+              { subCriterionId: 's2', subCriterionName: t('subCriteria.workExperience'), value: Math.min(baseValue, 5) },
+              { subCriterionId: 's3', subCriterionName: t('subCriteria.languageSkills'), value: Math.max(baseValue - 1, 1) },
+              { subCriterionId: 's4', subCriterionName: t('subCriteria.itSkills'), value: family.name === 'Engineering' ? Math.min(baseValue + 1, 5) : baseValue - 1 },
             ],
             average: 0,
           },
           {
             dimensionId: 'effort',
-            dimensionName: 'Belastung',
+            dimensionName: t('dimensions.effort'),
             icon: <Dumbbell className="h-4 w-4" />,
             subCriteria: [
-              { subCriterionId: 'e1', subCriterionName: 'Physische Belastung', value: family.name === 'Sales' ? 3 : 2 },
-              { subCriterionId: 'e2', subCriterionName: 'Psychische Belastung', value: Math.min(baseValue, 5) },
-              { subCriterionId: 'e3', subCriterionName: 'Arbeitsintensität', value: Math.min(baseValue, 5) },
+              { subCriterionId: 'e1', subCriterionName: t('subCriteria.physicalStrain'), value: family.name === 'Sales' ? 3 : 2 },
+              { subCriterionId: 'e2', subCriterionName: t('subCriteria.mentalStrain'), value: Math.min(baseValue, 5) },
+              { subCriterionId: 'e3', subCriterionName: t('subCriteria.workIntensity'), value: Math.min(baseValue, 5) },
             ],
             average: 0,
           },
           {
             dimensionId: 'responsibility',
-            dimensionName: 'Verantwortung',
+            dimensionName: t('dimensions.responsibility'),
             icon: <Shield className="h-4 w-4" />,
             subCriteria: [
-              { subCriterionId: 'r1', subCriterionName: 'Personalverantwortung', value: level.includes('Manager') || level === 'Lead' ? 4 : levelIndex + 1 },
-              { subCriterionId: 'r2', subCriterionName: 'Budgetverantwortung', value: level.includes('Manager') ? 4 : Math.max(levelIndex, 1) },
-              { subCriterionId: 'r3', subCriterionName: 'Strategische Verantwortung', value: level === 'Lead' || level.includes('Manager') ? 4 : null },
-              { subCriterionId: 'r4', subCriterionName: 'Kundenverantwortung', value: family.name === 'Sales' ? Math.min(baseValue, 5) : null },
+              { subCriterionId: 'r1', subCriterionName: t('subCriteria.staffResponsibility'), value: level.includes('Manager') || level === 'Lead' ? 4 : levelIndex + 1 },
+              { subCriterionId: 'r2', subCriterionName: t('subCriteria.budgetResponsibility'), value: level.includes('Manager') ? 4 : Math.max(levelIndex, 1) },
+              { subCriterionId: 'r3', subCriterionName: t('subCriteria.strategicResponsibility'), value: level === 'Lead' || level.includes('Manager') ? 4 : null },
+              { subCriterionId: 'r4', subCriterionName: t('subCriteria.customerResponsibility'), value: family.name === 'Sales' ? Math.min(baseValue, 5) : null },
             ],
             average: 0,
           },
           {
             dimensionId: 'workingConditions',
-            dimensionName: 'Arbeitsbedingungen',
+            dimensionName: t('dimensions.workingConditions'),
             icon: <Factory className="h-4 w-4" />,
             subCriteria: [
-              { subCriterionId: 'w1', subCriterionName: 'Arbeitsumgebung', value: 2 },
-              { subCriterionId: 'w2', subCriterionName: 'Arbeitszeiten', value: level.includes('Manager') || level === 'Lead' ? 3 : 2 },
-              { subCriterionId: 'w3', subCriterionName: 'Reisetätigkeit', value: family.name === 'Sales' ? 4 : null },
+              { subCriterionId: 'w1', subCriterionName: t('subCriteria.workEnvironment'), value: 2 },
+              { subCriterionId: 'w2', subCriterionName: t('subCriteria.workingHours'), value: level.includes('Manager') || level === 'Lead' ? 3 : 2 },
+              { subCriterionId: 'w3', subCriterionName: t('subCriteria.travelRequired'), value: family.name === 'Sales' ? 4 : null },
             ],
             average: 0,
           },
@@ -137,8 +132,9 @@ const getDimensionColor = (dimensionId: string) => {
 };
 
 export default function Step5JobProfiles() {
+  const { t } = useTranslation('wizard');
   const { jobFamilies } = useWizard();
-  const [profiles, setProfiles] = useState<ProfileData[]>(generateInitialProfiles());
+  const [profiles, setProfiles] = useState<ProfileData[]>(() => generateInitialProfiles(t));
   const [selectedFamily, setSelectedFamily] = useState<string | null>(null);
   const [selectedProfile, setSelectedProfile] = useState<string | null>(null);
 
@@ -192,10 +188,10 @@ export default function Step5JobProfiles() {
     <div className="space-y-6">
       <div>
         <h2 className="text-2xl font-semibold text-foreground">
-          Schritt 4: Anforderungsprofile
+          {t('step4.title')}
         </h2>
         <p className="mt-1 text-muted-foreground">
-          Bewerten Sie jedes Job Level auf Unterkriterien-Ebene (1-5). Der Durchschnitt pro Dimension wird automatisch berechnet.
+          {t('step4.subtitle')}
         </p>
       </div>
 
@@ -204,26 +200,22 @@ export default function Step5JobProfiles() {
         <div className="flex gap-3">
           <Info className="h-5 w-5 text-blue-600 shrink-0 mt-0.5" />
           <div className="text-sm text-blue-800">
-            <p className="font-medium mb-1">Bewertung auf Unterkriterien-Ebene</p>
-            <p>
-              Vergeben Sie für jedes <strong>Unterkriterium</strong> einen Erwartungswert von 1-5. 
-              Der Durchschnitt aller Unterkriterien ergibt automatisch die Bewertung pro Dimension.
-              Grau markierte Felder sind für diese Position nicht relevant (basierend auf dem Scope).
-            </p>
+            <p className="font-medium mb-1">{t('step4.infoTitle')}</p>
+            <p dangerouslySetInnerHTML={{ __html: t('step4.infoDesc') }} />
           </div>
         </div>
       </div>
 
       {/* Family Filter */}
       <div className="flex items-center gap-4">
-        <span className="text-sm font-medium">Job Family:</span>
+        <span className="text-sm font-medium">{t('step4.jobFamilyFilter')}</span>
         <div className="flex gap-2">
           <Button
             size="sm"
             variant={selectedFamily === null ? 'default' : 'outline'}
             onClick={() => setSelectedFamily(null)}
           >
-            Alle
+            {t('common:filter.all')}
           </Button>
           {uniqueFamilies.map(family => (
             <Button
@@ -244,10 +236,10 @@ export default function Step5JobProfiles() {
           <CardHeader className="pb-3">
             <CardTitle className="flex items-center gap-2 text-base">
               <ClipboardList className="h-5 w-5 text-primary" />
-              Profile
+              {t('step4.profiles')}
             </CardTitle>
             <CardDescription>
-              Wählen Sie ein Profil zur Bearbeitung
+              {t('step4.selectProfile')}
             </CardDescription>
           </CardHeader>
           <CardContent className="p-0">
@@ -273,7 +265,7 @@ export default function Step5JobProfiles() {
                             Ø {profile.totalAverage}
                           </Badge>
                         </TooltipTrigger>
-                        <TooltipContent>Durchschnitt aller Dimensionen</TooltipContent>
+                        <TooltipContent>{t('step4.avgAllDimensions')}</TooltipContent>
                       </Tooltip>
                     </TooltipProvider>
                     <ChevronRight className="h-4 w-4 text-muted-foreground" />
@@ -291,12 +283,12 @@ export default function Step5JobProfiles() {
               {activeProfile ? (
                 <span>{activeProfile.jobFamily} - {activeProfile.jobLevel}</span>
               ) : (
-                <span className="text-muted-foreground">Profil auswählen</span>
+                <span className="text-muted-foreground">{t('step4.selectProfilePrompt')}</span>
               )}
             </CardTitle>
             {activeProfile && (
               <CardDescription>
-                Bewerten Sie jedes Unterkriterium mit einem Wert von 1-5
+                {t('step4.rateSubCriteria')}
               </CardDescription>
             )}
           </CardHeader>
@@ -353,14 +345,14 @@ export default function Step5JobProfiles() {
                                             {val}
                                           </Button>
                                         </TooltipTrigger>
-                                        <TooltipContent>{levelLabels[val - 1]}</TooltipContent>
+                                        <TooltipContent>{t(`step4.levelLabels.${val}`)}</TooltipContent>
                                       </Tooltip>
                                     </TooltipProvider>
                                   ))}
                                 </div>
                                 {subCriterion.value && (
                                   <span className="text-xs text-muted-foreground w-20">
-                                    {levelLabels[subCriterion.value - 1]}
+                                    {t(`step4.levelLabels.${subCriterion.value}`)}
                                   </span>
                                 )}
                               </div>
@@ -376,7 +368,7 @@ export default function Step5JobProfiles() {
               <div className="flex flex-col items-center justify-center py-12 text-center">
                 <ClipboardList className="h-12 w-12 text-muted-foreground/50 mb-4" />
                 <p className="text-muted-foreground">
-                  Wählen Sie ein Profil aus der Liste aus, um die Unterkriterien zu bewerten
+                  {t('step4.selectProfileHint')}
                 </p>
               </div>
             )}
@@ -386,14 +378,14 @@ export default function Step5JobProfiles() {
 
       {/* Legend */}
       <div className="grid gap-4 md:grid-cols-5">
-        {levelLabels.map((label, idx) => (
-          <Card key={idx} className="card-shadow">
+        {levelLabelKeys.map((key) => (
+          <Card key={key} className="card-shadow">
             <CardContent className="pt-4 pb-4">
               <div className="flex items-center gap-3">
                 <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center font-bold text-primary">
-                  {idx + 1}
+                  {key}
                 </div>
-                <span className="text-sm">{label}</span>
+                <span className="text-sm">{t(`step4.levelLabels.${key}`)}</span>
               </div>
             </CardContent>
           </Card>

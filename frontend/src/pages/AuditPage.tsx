@@ -1,4 +1,6 @@
 import { useState, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useFormatting } from '@/hooks/useFormatting';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -21,6 +23,8 @@ const eventTypeColors: Record<string, string> = {
 };
 
 export default function AuditPage() {
+  const { t } = useTranslation('audit');
+  const { formatDate } = useFormatting();
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedUser, setSelectedUser] = useState<string>('all');
   const [selectedType, setSelectedType] = useState<string>('all');
@@ -52,16 +56,6 @@ export default function AuditPage() {
     return matchesSearch && matchesUser && matchesType;
   });
 
-  const formatDate = (date: Date) => {
-    return new Intl.DateTimeFormat('de-DE', {
-      day: '2-digit',
-      month: '2-digit',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-    }).format(date);
-  };
-
   // Activity stats from real data
   const today = new Date();
   const todayCount = auditEvents.filter(e =>
@@ -79,9 +73,9 @@ export default function AuditPage() {
       <main className="flex-1 p-6">
         <div className="mx-auto max-w-7xl space-y-6 animate-fade-in">
           <div>
-            <h1 className="text-2xl font-semibold text-foreground">Audit Center</h1>
+            <h1 className="text-2xl font-semibold text-foreground">{t('title')}</h1>
             <p className="mt-1 text-muted-foreground">
-              Vollständige Protokollierung aller Systemaktivitäten
+              {t('subtitle')}
             </p>
           </div>
 
@@ -104,10 +98,10 @@ export default function AuditPage() {
                     <Select value={selectedUser} onValueChange={setSelectedUser}>
                       <SelectTrigger className="w-48">
                         <User className="mr-2 h-4 w-4" />
-                        <SelectValue placeholder="Benutzer" />
+                        <SelectValue placeholder={t('userFilter')} />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="all">Alle Benutzer</SelectItem>
+                        <SelectItem value="all">{t('allUsers')}</SelectItem>
                         {uniqueUsers.map((user) => (
                           <SelectItem key={user} value={user}>
                             {user.split('@')[0]}
@@ -121,14 +115,14 @@ export default function AuditPage() {
                         <SelectValue placeholder="Typ" />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="all">Alle Typen</SelectItem>
-                        <SelectItem value="upload">Upload</SelectItem>
-                        <SelectItem value="edit">Bearbeitung</SelectItem>
-                        <SelectItem value="create">Erstellen</SelectItem>
-                        <SelectItem value="update">Update</SelectItem>
-                        <SelectItem value="delete">Löschung</SelectItem>
-                        <SelectItem value="generate">Report</SelectItem>
-                        <SelectItem value="login">Login</SelectItem>
+                        <SelectItem value="all">{t('allTypes')}</SelectItem>
+                        <SelectItem value="upload">{t('types.upload')}</SelectItem>
+                        <SelectItem value="edit">{t('types.edit')}</SelectItem>
+                        <SelectItem value="create">{t('types.create')}</SelectItem>
+                        <SelectItem value="update">{t('types.update')}</SelectItem>
+                        <SelectItem value="delete">{t('types.delete')}</SelectItem>
+                        <SelectItem value="generate">{t('types.generate')}</SelectItem>
+                        <SelectItem value="login">{t('types.login')}</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
@@ -140,7 +134,7 @@ export default function AuditPage() {
                 <Card className="card-shadow">
                   <CardContent className="flex items-center justify-center py-12">
                     <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
-                    <span className="ml-3 text-muted-foreground">Lade Audit-Ereignisse...</span>
+                    <span className="ml-3 text-muted-foreground">{t('loading')}</span>
                   </CardContent>
                 </Card>
               )}
@@ -151,31 +145,31 @@ export default function AuditPage() {
                   <CardHeader>
                     <div className="flex items-center justify-between">
                       <div>
-                        <CardTitle>Aktivitätsprotokoll</CardTitle>
+                        <CardTitle>{t('activityLog')}</CardTitle>
                         <CardDescription>
-                          {filteredEvents.length} Ereignisse gefunden
+                          {t('eventsFound', { count: filteredEvents.length })}
                         </CardDescription>
                       </div>
                       <Button variant="outline">
                         <Download className="mr-2 h-4 w-4" />
-                        CSV exportieren
+                        {t('csvExport')}
                       </Button>
                     </div>
                   </CardHeader>
                   <CardContent>
                     {filteredEvents.length === 0 ? (
                       <div className="py-12 text-center text-muted-foreground">
-                        Keine Audit-Ereignisse gefunden
+                        {t('noEvents')}
                       </div>
                     ) : (
                       <Table>
                         <TableHeader>
                           <TableRow>
-                            <TableHead>Zeitstempel</TableHead>
-                            <TableHead>Benutzer</TableHead>
-                            <TableHead>Aktion</TableHead>
-                            <TableHead>Ziel</TableHead>
-                            <TableHead>Typ</TableHead>
+                            <TableHead>{t('table.timestamp')}</TableHead>
+                            <TableHead>{t('table.user')}</TableHead>
+                            <TableHead>{t('table.action')}</TableHead>
+                            <TableHead>{t('table.target')}</TableHead>
+                            <TableHead>{t('table.type')}</TableHead>
                           </TableRow>
                         </TableHeader>
                         <TableBody>
@@ -187,7 +181,7 @@ export default function AuditPage() {
                               <TableCell className="font-mono text-sm">
                                 <div className="flex items-center gap-2">
                                   <Calendar className="h-4 w-4 text-muted-foreground" />
-                                  {formatDate(event.timestamp)}
+                                  {formatDate(event.timestamp, 'datetime')}
                                 </div>
                               </TableCell>
                               <TableCell>
@@ -227,10 +221,10 @@ export default function AuditPage() {
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
                     <Upload className="h-5 w-5 text-primary" />
-                    Dokumente
+                    {t('documents.title')}
                   </CardTitle>
                   <CardDescription>
-                    Richtlinien und Methodendokumentation
+                    {t('documents.description')}
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
@@ -239,7 +233,7 @@ export default function AuditPage() {
                   >
                     <Upload className="h-8 w-8 text-muted-foreground mb-2" />
                     <p className="text-sm text-muted-foreground text-center">
-                      Dokument hochladen
+                      {t('documents.upload')}
                     </p>
                   </div>
 
@@ -253,14 +247,14 @@ export default function AuditPage() {
                               {doc.filename}
                             </p>
                             <p className="text-xs text-muted-foreground">
-                              {new Date(doc.created_at).toLocaleDateString('de-DE')}
+                              {formatDate(doc.created_at, 'short')}
                             </p>
                           </div>
                         </div>
                       ))
                     ) : (
                       <p className="text-sm text-muted-foreground text-center py-2">
-                        Keine Dokumente vorhanden
+                        {t('documents.noDocuments')}
                       </p>
                     )}
                   </div>
@@ -269,19 +263,19 @@ export default function AuditPage() {
 
               <Card className="card-shadow">
                 <CardHeader>
-                  <CardTitle className="text-sm">Aktivitäts-Statistik</CardTitle>
+                  <CardTitle className="text-sm">{t('stats.title')}</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
                   <div className="flex items-center justify-between">
-                    <span className="text-sm text-muted-foreground">Heute</span>
+                    <span className="text-sm text-muted-foreground">{t('stats.today')}</span>
                     <span className="font-bold">{todayCount}</span>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="text-sm text-muted-foreground">Diese Woche</span>
+                    <span className="text-sm text-muted-foreground">{t('stats.thisWeek')}</span>
                     <span className="font-bold">{weekCount}</span>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="text-sm text-muted-foreground">Dieser Monat</span>
+                    <span className="text-sm text-muted-foreground">{t('stats.thisMonth')}</span>
                     <span className="font-bold">{monthCount}</span>
                   </div>
                 </CardContent>

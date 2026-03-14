@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { Logo } from '@/components/layout/Logo';
 import { Footer } from '@/components/layout/Footer';
 import { Button } from '@/components/ui/button';
@@ -12,6 +13,7 @@ import { Lock, Mail } from 'lucide-react';
 import { toast } from 'sonner';
 
 export default function LoginPage() {
+  const { t } = useTranslation('auth');
   const [email, setEmail] = useState('admin@demo.de');
   const [password, setPassword] = useState('password123');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -29,7 +31,7 @@ export default function LoginPage() {
       setCurrentUser(email);
       navigate('/dashboard');
     } catch (err: any) {
-      toast.error(err.message || 'Anmeldung fehlgeschlagen');
+      toast.error(err.message || t('loginFailed'));
     } finally {
       setIsSubmitting(false);
     }
@@ -41,7 +43,7 @@ export default function LoginPage() {
         <div className="flex items-center justify-between">
           <Logo />
           <h1 className="text-lg font-semibold text-foreground">
-            PayEquity Compliance Manager
+            {t('title')}
           </h1>
           <div className="w-32" />
         </div>
@@ -50,21 +52,21 @@ export default function LoginPage() {
       <main className="flex flex-1 items-center justify-center p-6">
         <Card className="w-full max-w-md card-shadow animate-fade-in">
           <CardHeader className="text-center">
-            <CardTitle className="text-2xl">Willkommen zurück</CardTitle>
+            <CardTitle className="text-2xl">{t('welcome')}</CardTitle>
             <CardDescription>
-              Melden Sie sich an, um Ihre Pay-Equity-Analyse fortzusetzen
+              {t('subtitle')}
             </CardDescription>
           </CardHeader>
           <CardContent>
             <form onSubmit={handleLogin} className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="email">E-Mail-Adresse</Label>
+                <Label htmlFor="email">{t('email')}</Label>
                 <div className="relative">
                   <Mail className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                   <Input
                     id="email"
                     type="email"
-                    placeholder="name@unternehmen.de"
+                    placeholder={t('emailPlaceholder')}
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     className="pl-10"
@@ -74,7 +76,7 @@ export default function LoginPage() {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="password">Passwort</Label>
+                <Label htmlFor="password">{t('password')}</Label>
                 <div className="relative">
                   <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                   <Input
@@ -90,7 +92,7 @@ export default function LoginPage() {
               </div>
 
               <Button type="submit" className="w-full" size="lg" disabled={isSubmitting}>
-                {isSubmitting ? 'Anmeldung...' : 'Anmelden'}
+                {isSubmitting ? t('submitting') : t('submit')}
               </Button>
 
               <div className="text-center">
@@ -98,7 +100,7 @@ export default function LoginPage() {
                   type="button"
                   className="text-sm text-primary hover:underline"
                 >
-                  Passwort vergessen?
+                  {t('forgotPassword')}
                 </button>
               </div>
             </form>

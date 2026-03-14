@@ -1,4 +1,5 @@
 import { useState, useMemo, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -10,8 +11,8 @@ import { Label } from '@/components/ui/label';
 import { Progress } from '@/components/ui/progress';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { useWizard } from '@/contexts/WizardContext';
-import { 
-  Plus, Trash2, Building2, Layers, Wand2, CheckCircle, 
+import {
+  Plus, Trash2, Building2, Layers, Wand2, CheckCircle,
   AlertTriangle, XCircle, ArrowRight, Lightbulb, Users, Check, Info, MousePointer
 } from 'lucide-react';
 import { JobFamily, JobLevel } from '@/types/payequity';
@@ -28,6 +29,7 @@ interface PositionMapping {
 }
 
 export default function Step1JobArchitecture() {
+  const { t } = useTranslation('wizard');
   const { jobFamilies, setJobFamilies, employees, setEmployees } = useWizard();
   const [selectedFamily, setSelectedFamily] = useState<JobFamily | null>(null);
   const [newFamilyName, setNewFamilyName] = useState('');
@@ -256,14 +258,14 @@ export default function Step1JobArchitecture() {
         <div className="flex items-center justify-between">
           <div>
             <h2 className="text-2xl font-semibold text-foreground">
-              Position Mapping
+              {t('step1.mapping.title')}
             </h2>
             <p className="mt-1 text-muted-foreground">
-              Jede Position muss einer Job Family und einem Level zugeordnet werden
+              {t('step1.mapping.subtitle')}
             </p>
           </div>
           <Button variant="outline" onClick={() => setShowPositionMapping(false)}>
-            Zurück zu Families & Levels
+            {t('step1.mapping.backToFamilies')}
           </Button>
         </div>
 
@@ -272,32 +274,32 @@ export default function Step1JobArchitecture() {
           <CardContent className="py-4">
             <div className="flex items-center justify-between mb-3">
               <div>
-                <p className="font-medium">Mapping-Fortschritt</p>
+                <p className="font-medium">{t('step1.mapping.progress')}</p>
                 <p className="text-sm text-muted-foreground">
-                  {mappingProgress.complete} von {positionMappings.length} Positionen vollständig zugeordnet
+                  {t('step1.mapping.progressDesc', { complete: mappingProgress.complete, total: positionMappings.length })}
                 </p>
               </div>
               <div className="flex gap-2">
                 <Button variant="outline" size="sm" onClick={handleApplyAllSuggestions} className="gap-1">
                   <Lightbulb className="h-4 w-4" />
-                  Alle Vorschläge übernehmen
+                  {t('step1.mapping.applyAll')}
                 </Button>
                 <Button size="sm" onClick={handleSaveMappings} disabled={mappingProgress.complete === 0} className="gap-1">
                   <Check className="h-4 w-4" />
-                  Speichern
+                  {t('common:actions.save')}
                 </Button>
               </div>
             </div>
             <Progress value={mappingProgress.percent} className="h-2" />
             <div className="flex gap-4 mt-3 text-sm">
               <span className="flex items-center gap-1 text-success">
-                <CheckCircle className="h-4 w-4" /> {mappingProgress.complete} Vollständig
+                <CheckCircle className="h-4 w-4" /> {mappingProgress.complete} {t('step1.mapping.complete')}
               </span>
               <span className="flex items-center gap-1 text-warning">
-                <AlertTriangle className="h-4 w-4" /> {mappingProgress.partial} Teilweise
+                <AlertTriangle className="h-4 w-4" /> {mappingProgress.partial} {t('step1.mapping.partial')}
               </span>
               <span className="flex items-center gap-1 text-danger">
-                <XCircle className="h-4 w-4" /> {mappingProgress.missing} Fehlt
+                <XCircle className="h-4 w-4" /> {mappingProgress.missing} {t('step1.mapping.missing')}
               </span>
             </div>
           </CardContent>
@@ -306,18 +308,15 @@ export default function Step1JobArchitecture() {
         {/* Info about suggestions */}
         <div className="rounded-lg bg-muted/50 border p-3 flex items-start gap-2">
           <Info className="h-4 w-4 text-muted-foreground shrink-0 mt-0.5" />
-          <p className="text-sm text-muted-foreground">
-            <strong>Vorschläge:</strong> Wenn Job Family und Level bereits in der CSV vorhanden sind, werden diese direkt übernommen.
-            Andernfalls werden Vorschläge anhand der Organisationseinheit und des Positionstitels generiert.
-          </p>
+          <p className="text-sm text-muted-foreground" dangerouslySetInnerHTML={{ __html: t('step1.mapping.suggestionsInfo') }} />
         </div>
 
         {/* Mapping Table */}
         <Card className="card-shadow">
           <CardHeader>
-            <CardTitle>Positions-Mapping</CardTitle>
+            <CardTitle>{t('step1.mapping.tableTitle')}</CardTitle>
             <CardDescription>
-              Ordnen Sie jeder Position eine Job Family und ein Level zu
+              {t('step1.mapping.tableDesc')}
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -328,11 +327,11 @@ export default function Step1JobArchitecture() {
                     <TableRow>
                       <TableHead className="sticky top-0 bg-card w-12">Status</TableHead>
                       <TableHead className="sticky top-0 bg-card">Position</TableHead>
-                      <TableHead className="sticky top-0 bg-card w-20">MA</TableHead>
-                      <TableHead className="sticky top-0 bg-card">Vorschlag</TableHead>
+                      <TableHead className="sticky top-0 bg-card w-20">{t('step1.mapping.employees')}</TableHead>
+                      <TableHead className="sticky top-0 bg-card">{t('step1.mapping.suggestion')}</TableHead>
                       <TableHead className="sticky top-0 bg-card">Job Family</TableHead>
                       <TableHead className="sticky top-0 bg-card">Level</TableHead>
-                      <TableHead className="sticky top-0 bg-card w-24">Aktion</TableHead>
+                      <TableHead className="sticky top-0 bg-card w-24">{t('step1.mapping.action')}</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -374,12 +373,12 @@ export default function Step1JobArchitecture() {
                                   </Badge>
                                 </TooltipTrigger>
                                 <TooltipContent>
-                                  {mapping.source === 'csv' ? 'Aus CSV übernommen' : 'Vorschlag basierend auf Org.-Einheit'}
+                                  {mapping.source === 'csv' ? t('step1.mapping.fromCsv') : t('step1.mapping.fromOrgUnit')}
                                 </TooltipContent>
                               </Tooltip>
                             </TooltipProvider>
                           ) : (
-                            <span className="text-muted-foreground text-sm">Kein Vorschlag</span>
+                            <span className="text-muted-foreground text-sm">{t('step1.mapping.noSuggestion')}</span>
                           )}
                         </TableCell>
                         <TableCell>
@@ -388,7 +387,7 @@ export default function Step1JobArchitecture() {
                             onValueChange={(val) => handleUpdateMapping(mapping.position, 'family', val)}
                           >
                             <SelectTrigger className="h-8 w-[140px]">
-                              <SelectValue placeholder="Auswählen..." />
+                              <SelectValue placeholder={t('step1.mapping.select')} />
                             </SelectTrigger>
                             <SelectContent>
                               {jobFamilies.map((fam) => (
@@ -406,7 +405,7 @@ export default function Step1JobArchitecture() {
                             disabled={!mapping.assignedFamily}
                           >
                             <SelectTrigger className="h-8 w-[120px]">
-                              <SelectValue placeholder="Auswählen..." />
+                              <SelectValue placeholder={t('step1.mapping.select')} />
                             </SelectTrigger>
                             <SelectContent>
                               {mapping.assignedFamily && getLevelsForFamily(mapping.assignedFamily).map((lvl) => (
@@ -426,7 +425,7 @@ export default function Step1JobArchitecture() {
                               className="h-8 gap-1"
                             >
                               <Check className="h-3 w-3" />
-                              Übernehmen
+                              {t('step1.mapping.apply')}
                             </Button>
                           )}
                         </TableCell>
@@ -438,8 +437,8 @@ export default function Step1JobArchitecture() {
             ) : (
               <div className="flex flex-col items-center justify-center py-12 text-muted-foreground">
                 <AlertTriangle className="h-12 w-12 mb-3 text-warning" />
-                <p className="font-medium">Keine Positionen gefunden</p>
-                <p className="text-sm mt-1">Laden Sie zuerst Mitarbeiterdaten in Schritt 0 hoch</p>
+                <p className="font-medium">{t('step1.mapping.noPositions')}</p>
+                <p className="text-sm mt-1">{t('step1.mapping.noPositionsHint')}</p>
               </div>
             )}
           </CardContent>
@@ -453,10 +452,10 @@ export default function Step1JobArchitecture() {
     <div className="space-y-6">
       <div>
         <h2 className="text-2xl font-semibold text-foreground">
-          Schritt 1: Jobarchitektur definieren
+          {t('step1.title')}
         </h2>
         <p className="mt-1 text-muted-foreground">
-          Erstellen Sie Job Families und definieren Sie deren Levels
+          {t('step1.subtitle')}
         </p>
       </div>
 
@@ -469,35 +468,35 @@ export default function Step1JobArchitecture() {
                 <Wand2 className="h-5 w-5 text-primary" />
               </div>
               <div className="flex-1">
-                <p className="font-medium">Daten aus CSV erkannt</p>
+                <p className="font-medium">{t('step1.csvDetected')}</p>
                 <div className="mt-2 flex flex-wrap gap-2 text-sm">
                   {extractedData.jobFamilies.length > 0 && (
                     <Badge variant="secondary" className="gap-1">
                       <CheckCircle className="h-3 w-3" />
-                      {extractedData.jobFamilies.length} Job Families
+                      {t('step1.jobFamiliesDetected', { count: extractedData.jobFamilies.length })}
                     </Badge>
                   )}
                   {extractedData.jobLevels.length > 0 && (
                     <Badge variant="secondary" className="gap-1">
                       <CheckCircle className="h-3 w-3" />
-                      {extractedData.jobLevels.length} Job Levels
+                      {t('step1.jobLevelsDetected', { count: extractedData.jobLevels.length })}
                     </Badge>
                   )}
                   {extractedData.orgUnits.length > 0 && (
                     <Badge variant="outline" className="gap-1">
                       <Building2 className="h-3 w-3" />
-                      {extractedData.orgUnits.length} Org.-Einheiten
+                      {t('step1.orgUnitsDetected', { count: extractedData.orgUnits.length })}
                     </Badge>
                   )}
                   <Badge variant="outline" className="gap-1">
                     <Users className="h-3 w-3" />
-                    {extractedData.positions.length} Positionen
+                    {t('step1.positionsDetected', { count: extractedData.positions.length })}
                   </Badge>
                 </div>
               </div>
               <Button onClick={handleAutoExtract} className="shrink-0 gap-2">
                 <Wand2 className="h-4 w-4" />
-                Automatisch extrahieren
+                {t('step1.autoExtract')}
               </Button>
             </div>
           </CardContent>
@@ -508,11 +507,11 @@ export default function Step1JobArchitecture() {
       <div className="rounded-lg bg-muted/50 border p-4 flex items-start gap-3">
         <MousePointer className="h-5 w-5 text-primary shrink-0 mt-0.5" />
         <div>
-          <p className="font-medium text-sm">So funktioniert es:</p>
+          <p className="font-medium text-sm">{t('step1.howItWorks')}</p>
           <ol className="text-sm text-muted-foreground mt-1 space-y-1 list-decimal ml-4">
-            <li>Klicken Sie auf eine <strong>Job Family</strong> um deren Levels zu bearbeiten</li>
-            <li>Fügen Sie Levels hinzu oder bearbeiten Sie bestehende</li>
-            <li>Klicken Sie auf <strong>"Zum Position Mapping"</strong> um Positionen zuzuordnen</li>
+            <li dangerouslySetInnerHTML={{ __html: t('step1.howItWorksStep1') }} />
+            <li>{t('step1.howItWorksStep2')}</li>
+            <li dangerouslySetInnerHTML={{ __html: t('step1.howItWorksStep3') }} />
           </ol>
         </div>
       </div>
@@ -524,20 +523,20 @@ export default function Step1JobArchitecture() {
             <div className="flex items-center justify-between">
               <CardTitle className="flex items-center gap-2">
                 <Building2 className="h-5 w-5 text-primary" />
-                Job Families
+                {t('step1.jobFamilies')}
               </CardTitle>
               <Dialog open={isAddFamilyOpen} onOpenChange={setIsAddFamilyOpen}>
                 <DialogTrigger asChild>
                   <Button size="sm" variant="outline">
                     <Plus className="mr-1 h-4 w-4" />
-                    Hinzufügen
+                    {t('common:actions.add')}
                   </Button>
                 </DialogTrigger>
                 <DialogContent>
                   <DialogHeader>
-                    <DialogTitle>Neue Job Family</DialogTitle>
+                    <DialogTitle>{t('step1.newJobFamily')}</DialogTitle>
                     <DialogDescription>
-                      Erstellen Sie eine neue Job Family für Ihre Organisation
+                      {t('step1.newJobFamilyDesc')}
                     </DialogDescription>
                   </DialogHeader>
                   <div className="space-y-4 py-4">
@@ -547,21 +546,21 @@ export default function Step1JobArchitecture() {
                         id="familyName"
                         value={newFamilyName}
                         onChange={(e) => setNewFamilyName(e.target.value)}
-                        placeholder="z.B. Engineering, Finance"
+                        placeholder={t('step1.familyNamePlaceholder')}
                       />
                     </div>
                   </div>
                   <DialogFooter>
                     <Button variant="outline" onClick={() => setIsAddFamilyOpen(false)}>
-                      Abbrechen
+                      {t('common:actions.cancel')}
                     </Button>
-                    <Button onClick={handleAddFamily}>Erstellen</Button>
+                    <Button onClick={handleAddFamily}>{t('step1.create')}</Button>
                   </DialogFooter>
                 </DialogContent>
               </Dialog>
             </div>
             <CardDescription>
-              {jobFamilies.length} Families definiert - Klicken Sie auf eine Family um Levels zu bearbeiten
+              {t('step1.familiesDefined', { count: jobFamilies.length })}
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-2 max-h-[400px] overflow-auto">
@@ -578,11 +577,11 @@ export default function Step1JobArchitecture() {
                 >
                   <div>
                     <span className="font-medium">{family.name}</span>
-                    <p className="text-xs text-muted-foreground">{family.levels.length} Levels</p>
+                    <p className="text-xs text-muted-foreground">{t('step1.levels', { count: family.levels.length })}</p>
                   </div>
                   <div className="flex items-center gap-1">
                     {selectedFamily?.id === family.id && (
-                      <Badge variant="secondary" className="text-xs">Ausgewählt</Badge>
+                      <Badge variant="secondary" className="text-xs">{t('step1.selected')}</Badge>
                     )}
                     <Button
                       size="icon"
@@ -601,8 +600,8 @@ export default function Step1JobArchitecture() {
             ) : (
               <div className="text-center py-8 text-muted-foreground">
                 <Building2 className="h-12 w-12 mx-auto mb-2 opacity-50" />
-                <p>Noch keine Job Families definiert</p>
-                <p className="text-xs mt-1">Nutzen Sie die automatische Extraktion oder fügen Sie manuell hinzu</p>
+                <p>{t('step1.noFamilies')}</p>
+                <p className="text-xs mt-1">{t('step1.noFamiliesHint')}</p>
               </div>
             )}
           </CardContent>
@@ -614,20 +613,20 @@ export default function Step1JobArchitecture() {
             <div className="flex items-center justify-between">
               <CardTitle className="flex items-center gap-2">
                 <Layers className="h-5 w-5 text-primary" />
-                Job Levels
+                {t('step1.jobLevels')}
               </CardTitle>
               <Dialog open={isAddLevelOpen} onOpenChange={setIsAddLevelOpen}>
                 <DialogTrigger asChild>
                   <Button size="sm" variant="outline" disabled={!selectedFamily}>
                     <Plus className="mr-1 h-4 w-4" />
-                    Hinzufügen
+                    {t('common:actions.add')}
                   </Button>
                 </DialogTrigger>
                 <DialogContent>
                   <DialogHeader>
-                    <DialogTitle>Neues Level</DialogTitle>
+                    <DialogTitle>{t('step1.newLevel')}</DialogTitle>
                     <DialogDescription>
-                      Erstellen Sie ein neues Level für {selectedFamily?.name}
+                      {t('step1.newLevelDesc', { family: selectedFamily?.name })}
                     </DialogDescription>
                   </DialogHeader>
                   <div className="space-y-4 py-4">
@@ -637,21 +636,21 @@ export default function Step1JobArchitecture() {
                         id="levelName"
                         value={newLevelName}
                         onChange={(e) => setNewLevelName(e.target.value)}
-                        placeholder="z.B. Junior, Senior, Lead"
+                        placeholder={t('step1.levelNamePlaceholder')}
                       />
                     </div>
                   </div>
                   <DialogFooter>
                     <Button variant="outline" onClick={() => setIsAddLevelOpen(false)}>
-                      Abbrechen
+                      {t('common:actions.cancel')}
                     </Button>
-                    <Button onClick={handleAddLevel}>Erstellen</Button>
+                    <Button onClick={handleAddLevel}>{t('step1.create')}</Button>
                   </DialogFooter>
                 </DialogContent>
               </Dialog>
             </div>
             <CardDescription>
-              {selectedFamily ? `Levels für ${selectedFamily.name}` : 'Wählen Sie eine Job Family aus'}
+              {selectedFamily ? t('step1.levelsFor', { family: selectedFamily.name }) : t('step1.selectFamily')}
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-2 max-h-[400px] overflow-auto">
@@ -681,15 +680,15 @@ export default function Step1JobArchitecture() {
               ) : (
                 <div className="text-center py-8 text-muted-foreground">
                   <Layers className="h-12 w-12 mx-auto mb-2 opacity-50" />
-                  <p>Noch keine Levels definiert</p>
-                  <p className="text-xs mt-1">Fügen Sie Levels für diese Family hinzu</p>
+                  <p>{t('step1.noLevels')}</p>
+                  <p className="text-xs mt-1">{t('step1.noLevelsHint')}</p>
                 </div>
               )
             ) : (
               <div className="text-center py-8 text-muted-foreground">
                 <MousePointer className="h-12 w-12 mx-auto mb-2 opacity-50" />
-                <p className="font-medium">Wählen Sie eine Job Family aus</p>
-                <p className="text-xs mt-1">Klicken Sie links auf eine Family um deren Levels zu sehen und zu bearbeiten</p>
+                <p className="font-medium">{t('step1.selectFamilyPrompt')}</p>
+                <p className="text-xs mt-1">{t('step1.selectFamilyHint')}</p>
               </div>
             )}
           </CardContent>
@@ -705,14 +704,14 @@ export default function Step1JobArchitecture() {
                 <ArrowRight className="h-5 w-5 text-primary" />
               </div>
               <div>
-                <p className="font-medium">Position Mapping</p>
+                <p className="font-medium">{t('step1.positionMapping')}</p>
                 <p className="text-sm text-muted-foreground">
-                  Ordnen Sie alle Positionen einer Job Family und einem Level zu
+                  {t('step1.positionMappingDesc')}
                 </p>
               </div>
             </div>
             <Button onClick={() => setShowPositionMapping(true)} className="gap-2">
-              Zum Position Mapping
+              {t('step1.goToMapping')}
               <ArrowRight className="h-4 w-4" />
             </Button>
           </div>

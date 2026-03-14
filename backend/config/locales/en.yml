@@ -29,3 +29,10 @@
 
 en:
   hello: "Hello world"
+  errors:
+    unauthorized: "Unauthorized"
+    invalid_credentials: "Invalid email or password"
+    logged_out: "Logged out"
+    no_file_provided: "No file provided"
+    csv_no_data: "CSV file contains no data rows"
+    missing_employee_id: "Missing employee ID"

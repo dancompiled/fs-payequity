@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -87,8 +88,9 @@ export function SubCriteriaEditor({
   evaluations, 
   onDimensionsChange, 
   onEvaluationsChange,
-  readOnly = false 
+  readOnly = false
 }: SubCriteriaEditorProps) {
+  const { t } = useTranslation('jobArchitecture');
   const [isAddSubCriterionOpen, setIsAddSubCriterionOpen] = useState(false);
   const [isEditSubCriterionOpen, setIsEditSubCriterionOpen] = useState(false);
   const [selectedDimensionId, setSelectedDimensionId] = useState<string | null>(null);
@@ -245,20 +247,20 @@ export function SubCriteriaEditor({
                     </div>
                     <div className="text-left">
                       <h4 className="font-semibold">{dimension.name}</h4>
-                      <p className="text-xs text-muted-foreground">{dimension.subCriteria.length} Unterkriterien</p>
+                      <p className="text-xs text-muted-foreground">{t('criteria.subCriteriaCount', { count: dimension.subCriteria.length })}</p>
                     </div>
                   </div>
                   <div className="flex items-center gap-3">
                     {!isComplete && (
                       <Badge variant="outline" className="bg-warning/10 text-warning border-warning/20">
                         <AlertTriangle className="mr-1 h-3 w-3" />
-                        {status.total - status.complete} fehlt
+                        {t('export.incomplete')}
                       </Badge>
                     )}
                     {isComplete && status.total > 0 && (
                       <Badge variant="outline" className="bg-success/10 text-success border-success/20">
                         <Check className="mr-1 h-3 w-3" />
-                        Vollständig
+                        {t('export.complete')}
                       </Badge>
                     )}
                     <Badge variant="outline" className={`${colors.bg} ${colors.text} border-0`}>
@@ -290,13 +292,13 @@ export function SubCriteriaEditor({
                                 )}
                                 <span className="font-medium text-sm">{subCriterion.name}</span>
                                 {subCriterion.isLegal ? (
-                                  <Badge variant="secondary" className="text-xs shrink-0">Gesetzlich</Badge>
+                                  <Badge variant="secondary" className="text-xs shrink-0">{t('common:legal')}</Badge>
                                 ) : (
-                                  <Badge variant="outline" className="text-xs shrink-0">Optional</Badge>
+                                  <Badge variant="outline" className="text-xs shrink-0">{t('common:optional')}</Badge>
                                 )}
                                 {subCriterion.isLegal && value === 0 && (
                                   <Badge variant="outline" className="text-xs bg-warning/10 text-warning border-warning/20 shrink-0">
-                                    Bewertung erforderlich
+                                    {t('export.incomplete')}
                                   </Badge>
                                 )}
                               </div>
@@ -358,7 +360,7 @@ export function SubCriteriaEditor({
                       }}
                     >
                       <Plus className="mr-2 h-4 w-4" />
-                      Unterkriterium hinzufügen
+                      {t('criteria.editSubCriteria')}
                     </Button>
                   )}
                 </div>
@@ -372,35 +374,35 @@ export function SubCriteriaEditor({
       <Dialog open={isAddSubCriterionOpen} onOpenChange={setIsAddSubCriterionOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Neues Unterkriterium hinzufügen</DialogTitle>
+            <DialogTitle>{t('criteria.editSubCriteria')}</DialogTitle>
             <DialogDescription>
-              Fügen Sie ein optionales Unterkriterium zu "{dimensions.find(d => d.id === selectedDimensionId)?.name}" hinzu
+              {dimensions.find(d => d.id === selectedDimensionId)?.name}
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4 py-4">
             <div className="space-y-2">
-              <Label>Name</Label>
+              <Label>{t('families.familyName')}</Label>
               <Input
                 value={newSubCriterion.name}
                 onChange={(e) => setNewSubCriterion({ ...newSubCriterion, name: e.target.value })}
-                placeholder="z.B. Projektmanagement-Kenntnisse"
+                placeholder={t('families.familyNamePlaceholder')}
               />
             </div>
             <div className="space-y-2">
-              <Label>Beschreibung</Label>
+              <Label>{t('families.familyDescription')}</Label>
               <Textarea
                 value={newSubCriterion.description}
                 onChange={(e) => setNewSubCriterion({ ...newSubCriterion, description: e.target.value })}
-                placeholder="Beschreiben Sie, was dieses Kriterium misst..."
+                placeholder={t('families.familyDescPlaceholder')}
                 rows={3}
               />
             </div>
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setIsAddSubCriterionOpen(false)}>
-              Abbrechen
+              {t('common:actions.cancel')}
             </Button>
-            <Button onClick={handleAddSubCriterion}>Hinzufügen</Button>
+            <Button onClick={handleAddSubCriterion}>{t('common:actions.add')}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -409,19 +411,19 @@ export function SubCriteriaEditor({
       <Dialog open={isEditSubCriterionOpen} onOpenChange={setIsEditSubCriterionOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Unterkriterium bearbeiten</DialogTitle>
+            <DialogTitle>{t('criteria.editSubCriteria')}</DialogTitle>
           </DialogHeader>
           {editingSubCriterion && (
             <div className="space-y-4 py-4">
               <div className="space-y-2">
-                <Label>Name</Label>
+                <Label>{t('families.familyName')}</Label>
                 <Input
                   value={editingSubCriterion.name}
                   onChange={(e) => setEditingSubCriterion({ ...editingSubCriterion, name: e.target.value })}
                 />
               </div>
               <div className="space-y-2">
-                <Label>Beschreibung</Label>
+                <Label>{t('families.familyDescription')}</Label>
                 <Textarea
                   value={editingSubCriterion.description}
                   onChange={(e) => setEditingSubCriterion({ ...editingSubCriterion, description: e.target.value })}
@@ -432,9 +434,9 @@ export function SubCriteriaEditor({
           )}
           <DialogFooter>
             <Button variant="outline" onClick={() => setIsEditSubCriterionOpen(false)}>
-              Abbrechen
+              {t('common:actions.cancel')}
             </Button>
-            <Button onClick={handleEditSubCriterion}>Speichern</Button>
+            <Button onClick={handleEditSubCriterion}>{t('common:actions.save')}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

@@ -1,0 +1,64 @@
+{
+  "nav": {
+    "dashboard": "Dashboard",
+    "employees": "Mitarbeiter",
+    "jobArchitecture": "Jobarchitektur",
+    "reports": "Reports",
+    "logout": "Logout"
+  },
+  "filter": {
+    "label": "Filter:",
+    "reset": "Filter zurücksetzen",
+    "allFamilies": "Alle Families",
+    "allLevels": "Alle Levels",
+    "all": "Alle",
+    "search": "Suchen...",
+    "period": "Periode"
+  },
+  "gender": {
+    "male": "Männlich",
+    "female": "Weiblich",
+    "diverse": "Divers",
+    "maleShort": "M",
+    "femaleShort": "W",
+    "diverseShort": "D"
+  },
+  "status": {
+    "ok": "OK",
+    "warning": "Warnung",
+    "critical": "Kritisch"
+  },
+  "actions": {
+    "save": "Speichern",
+    "cancel": "Abbrechen",
+    "delete": "Löschen",
+    "edit": "Bearbeiten",
+    "add": "Hinzufügen",
+    "back": "Zurück",
+    "next": "Weiter",
+    "close": "Schließen",
+    "download": "Herunterladen",
+    "upload": "Hochladen",
+    "export": "Exportieren",
+    "preview": "Vorschau"
+  },
+  "loading": "Laden...",
+  "noData": "Keine Daten vorhanden",
+  "footer": "©2026 PayEquity GmbH. All rights reserved.",
+  "notFound": {
+    "title": "404",
+    "message": "Oops! Seite nicht gefunden",
+    "backHome": "Zurück zur Startseite"
+  },
+  "compensation": {
+    "baseSalary": "Grundgehalt",
+    "allowances": "Zulagen",
+    "bonuses": "Boni",
+    "overtime": "Überstunden",
+    "total": "Gesamt",
+    "totalCompensation": "Gesamtvergütung"
+  },
+  "legal": "Gesetzlich",
+  "optional": "Optional",
+  "criteria": "Kriterien"
+}

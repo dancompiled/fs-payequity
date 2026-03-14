@@ -1,4 +1,6 @@
 import { useParams, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import { useFormatting } from '@/hooks/useFormatting';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -12,17 +14,11 @@ import { ArrowLeft, User, Briefcase, TrendingUp, Calendar, Euro, Building2, Load
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 
 export default function EmployeeProfilePage() {
+  const { t } = useTranslation(['employees', 'common']);
+  const { formatDate, formatCurrency } = useFormatting();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { data: apiEmployee, isLoading, isError } = useEmployee(id || '');
-
-  const formatDate = (dateStr: string) => {
-    return new Date(dateStr).toLocaleDateString('de-DE', {
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric',
-    });
-  };
 
   if (isLoading) {
     return (
@@ -30,7 +26,7 @@ export default function EmployeeProfilePage() {
         <Header />
         <main className="flex-1 flex items-center justify-center">
           <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
-          <span className="ml-3 text-muted-foreground">Lade Mitarbeiterdaten...</span>
+          <span className="ml-3 text-muted-foreground">{t('profile.loading')}</span>
         </main>
         <Footer />
       </div>
@@ -42,10 +38,10 @@ export default function EmployeeProfilePage() {
       <div className="flex min-h-screen flex-col bg-background">
         <Header />
         <main className="flex-1 flex flex-col items-center justify-center gap-4">
-          <p className="text-lg text-muted-foreground">Mitarbeiter nicht gefunden</p>
+          <p className="text-lg text-muted-foreground">{t('profile.notFound')}</p>
           <Button variant="outline" onClick={() => navigate('/employees')}>
             <ArrowLeft className="mr-2 h-4 w-4" />
-            Zurück zur Übersicht
+            {t('profile.backToList')}
           </Button>
         </main>
         <Footer />
@@ -60,11 +56,11 @@ export default function EmployeeProfilePage() {
     gender: apiEmployee.gender,
     email: '',
     position: apiEmployee.position,
-    jobFamily: apiEmployee.job_family || 'Nicht zugewiesen',
-    jobLevel: apiEmployee.job_level || 'Nicht zugewiesen',
+    jobFamily: apiEmployee.job_family || t('profile.notAssigned'),
+    jobLevel: apiEmployee.job_level || t('profile.notAssigned'),
     department: apiEmployee.department || '',
     startDate: apiEmployee.hire_date || '',
-    manager: apiEmployee.manager || 'Kein Manager',
+    manager: apiEmployee.manager || t('profile.noManager'),
     compensation: {
       baseSalary: Number(apiEmployee.base_salary),
       allowances: Number(apiEmployee.allowances),
@@ -78,7 +74,7 @@ export default function EmployeeProfilePage() {
   const salaryHistory = (apiEmployee.salary_histories || []).map((h: any) => ({
     date: h.effective_date?.substring(0, 7) || '',
     salary: Number(h.total_compensation || h.base_salary || 0),
-    event: h.change_reason || 'Änderung',
+    event: h.change_reason || t('profile.change'),
   }));
 
   // Map job histories (blueprint fields: position, start_date, end_date, job_family, job_level)
@@ -87,7 +83,7 @@ export default function EmployeeProfilePage() {
     position: h.position || '',
     jobFamily: h.job_family || '',
     jobLevel: h.job_level || '',
-    type: h.end_date ? 'Wechsel' : 'Aktuell',
+    type: h.end_date ? t('profile.transfer') : t('profile.current'),
   }));
 
   return (
@@ -99,7 +95,7 @@ export default function EmployeeProfilePage() {
           {/* Back Button */}
           <Button variant="ghost" size="sm" onClick={() => navigate('/employees')}>
             <ArrowLeft className="mr-2 h-4 w-4" />
-            Zurück zur Übersicht
+            {t('profile.backToList')}
           </Button>
 
           {/* Employee Header Card */}
@@ -126,15 +122,15 @@ export default function EmployeeProfilePage() {
                     </div>
                     <div className="flex items-center gap-2">
                       <Building2 className="h-4 w-4 text-muted-foreground" />
-                      <span className="text-sm">{employee.department || 'Keine Abteilung'}</span>
+                      <span className="text-sm">{employee.department || t('profile.noDepartment')}</span>
                     </div>
                     <div className="flex items-center gap-2">
                       <Calendar className="h-4 w-4 text-muted-foreground" />
-                      <span className="text-sm">{employee.startDate ? `Seit ${formatDate(employee.startDate)}` : 'Kein Startdatum'}</span>
+                      <span className="text-sm">{employee.startDate ? t('profile.since', { date: formatDate(employee.startDate) }) : t('profile.noStartDate')}</span>
                     </div>
                     <div className="flex items-center gap-2">
                       <User className="h-4 w-4 text-muted-foreground" />
-                      <span className="text-sm">Manager: {employee.manager}</span>
+                      <span className="text-sm">{t('profile.managerLabel', { name: employee.manager })}</span>
                     </div>
                   </div>
                 </div>
@@ -148,30 +144,30 @@ export default function EmployeeProfilePage() {
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <Euro className="h-5 w-5" />
-                  Aktuelle Vergütung
+                  {t('profile.currentCompensation')}
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="flex justify-between border-b pb-2">
-                  <span className="text-muted-foreground">Grundgehalt</span>
-                  <span className="font-mono font-medium">€{employee.compensation.baseSalary.toLocaleString('de-DE')}</span>
+                  <span className="text-muted-foreground">{t('common:compensation.baseSalary')}</span>
+                  <span className="font-mono font-medium">{formatCurrency(employee.compensation.baseSalary)}</span>
                 </div>
                 <div className="flex justify-between border-b pb-2">
-                  <span className="text-muted-foreground">Zulagen</span>
-                  <span className="font-mono font-medium">€{employee.compensation.allowances.toLocaleString('de-DE')}</span>
+                  <span className="text-muted-foreground">{t('common:compensation.allowances')}</span>
+                  <span className="font-mono font-medium">{formatCurrency(employee.compensation.allowances)}</span>
                 </div>
                 <div className="flex justify-between border-b pb-2">
-                  <span className="text-muted-foreground">Boni</span>
-                  <span className="font-mono font-medium">€{employee.compensation.bonuses.toLocaleString('de-DE')}</span>
+                  <span className="text-muted-foreground">{t('common:compensation.bonuses')}</span>
+                  <span className="font-mono font-medium">{formatCurrency(employee.compensation.bonuses)}</span>
                 </div>
                 <div className="flex justify-between border-b pb-2">
-                  <span className="text-muted-foreground">Überstunden</span>
-                  <span className="font-mono font-medium">€{employee.compensation.overtimePay.toLocaleString('de-DE')}</span>
+                  <span className="text-muted-foreground">{t('common:compensation.overtime')}</span>
+                  <span className="font-mono font-medium">{formatCurrency(employee.compensation.overtimePay)}</span>
                 </div>
                 <div className="flex justify-between pt-2">
-                  <span className="font-semibold">Gesamt</span>
+                  <span className="font-semibold">{t('common:compensation.total')}</span>
                   <span className="font-mono text-lg font-bold text-primary">
-                    €{employee.compensation.totalComp.toLocaleString('de-DE')}
+                    {formatCurrency(employee.compensation.totalComp)}
                   </span>
                 </div>
               </CardContent>
@@ -180,14 +176,14 @@ export default function EmployeeProfilePage() {
             {/* History Tabs */}
             <Card className="card-shadow lg:col-span-2">
               <CardHeader>
-                <CardTitle>Historie</CardTitle>
-                <CardDescription>Gehalts- und Karriereentwicklung</CardDescription>
+                <CardTitle>{t('profile.history')}</CardTitle>
+                <CardDescription>{t('profile.historyDescription')}</CardDescription>
               </CardHeader>
               <CardContent>
                 <Tabs defaultValue="salary">
                   <TabsList className="grid w-full grid-cols-2">
-                    <TabsTrigger value="salary">Gehaltsentwicklung</TabsTrigger>
-                    <TabsTrigger value="career">Karriereverlauf</TabsTrigger>
+                    <TabsTrigger value="salary">{t('profile.salaryHistory')}</TabsTrigger>
+                    <TabsTrigger value="career">{t('profile.careerHistory')}</TabsTrigger>
                   </TabsList>
 
                   <TabsContent value="salary" className="space-y-4">
@@ -209,7 +205,7 @@ export default function EmployeeProfilePage() {
                                   border: '1px solid hsl(var(--border))',
                                   borderRadius: '8px',
                                 }}
-                                formatter={(value: number) => [`€${value.toLocaleString('de-DE')}`, 'Gehalt']}
+                                formatter={(value: number) => [formatCurrency(value), t('profile.salary')]}
                               />
                               <Line
                                 type="monotone"
@@ -224,16 +220,16 @@ export default function EmployeeProfilePage() {
                         <Table>
                           <TableHeader>
                             <TableRow>
-                              <TableHead>Datum</TableHead>
-                              <TableHead>Gehalt</TableHead>
-                              <TableHead>Ereignis</TableHead>
+                              <TableHead>{t('profile.date')}</TableHead>
+                              <TableHead>{t('profile.salary')}</TableHead>
+                              <TableHead>{t('profile.event')}</TableHead>
                             </TableRow>
                           </TableHeader>
                           <TableBody>
                             {[...salaryHistory].reverse().map((entry, index) => (
                               <TableRow key={index} className={index % 2 === 1 ? 'bg-table-row-alt' : ''}>
                                 <TableCell>{entry.date}</TableCell>
-                                <TableCell className="font-mono">€{entry.salary.toLocaleString('de-DE')}</TableCell>
+                                <TableCell className="font-mono">{formatCurrency(entry.salary)}</TableCell>
                                 <TableCell>
                                   <Badge variant="outline">{entry.event}</Badge>
                                 </TableCell>
@@ -244,7 +240,7 @@ export default function EmployeeProfilePage() {
                       </>
                     ) : (
                       <div className="py-8 text-center text-muted-foreground">
-                        Keine Gehaltshistorie vorhanden
+                        {t('profile.noSalaryHistory')}
                       </div>
                     )}
                   </TabsContent>
@@ -275,7 +271,7 @@ export default function EmployeeProfilePage() {
                       </div>
                     ) : (
                       <div className="py-8 text-center text-muted-foreground">
-                        Keine Karrierehistorie vorhanden
+                        {t('profile.noCareerHistory')}
                       </div>
                     )}
                   </TabsContent>
@@ -287,8 +283,8 @@ export default function EmployeeProfilePage() {
           {/* Job Classification */}
           <Card className="card-shadow">
             <CardHeader>
-              <CardTitle>Job-Klassifizierung</CardTitle>
-              <CardDescription>Einordnung in die Jobarchitektur</CardDescription>
+              <CardTitle>{t('profile.jobClassification')}</CardTitle>
+              <CardDescription>{t('profile.classificationDesc')}</CardDescription>
             </CardHeader>
             <CardContent>
               <div className="grid gap-6 md:grid-cols-3">
@@ -301,9 +297,9 @@ export default function EmployeeProfilePage() {
                   <p className="text-lg font-semibold">{employee.jobLevel}</p>
                 </div>
                 <div className="space-y-2">
-                  <p className="text-sm text-muted-foreground">Geschlecht</p>
+                  <p className="text-sm text-muted-foreground">{t('profile.genderLabel')}</p>
                   <p className="text-lg font-semibold">
-                    {employee.gender === 'male' ? 'Männlich' : employee.gender === 'female' ? 'Weiblich' : 'Divers'}
+                    {employee.gender === 'male' ? t('common:gender.male') : employee.gender === 'female' ? t('common:gender.female') : t('common:gender.diverse')}
                   </p>
                 </div>
               </div>

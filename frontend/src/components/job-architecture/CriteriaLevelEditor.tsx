@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -25,6 +26,7 @@ const DimensionIcon = ({ dimensionId }: { dimensionId: string }) => {
 };
 
 export function CriteriaLevelEditor({ dimensions, onDimensionsChange }: CriteriaLevelEditorProps) {
+  const { t } = useTranslation('jobArchitecture');
   const [editingDimension, setEditingDimension] = useState<CriteriaDimension | null>(null);
   const [isEditOpen, setIsEditOpen] = useState(false);
 
@@ -60,9 +62,9 @@ export function CriteriaLevelEditor({ dimensions, onDimensionsChange }: Criteria
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <div>
-          <h3 className="text-lg font-semibold">Bewertungsskalen anpassen</h3>
+          <h3 className="text-lg font-semibold">{t('criteria.editLevels')}</h3>
           <p className="text-sm text-muted-foreground">
-            Passen Sie die Titel und Beschreibungen der Bewertungsstufen 1-5 an Ihre Unternehmensanforderungen an
+            {t('criteria.editLevelsDesc')}
           </p>
         </div>
       </div>
@@ -93,7 +95,7 @@ export function CriteriaLevelEditor({ dimensions, onDimensionsChange }: Criteria
                     }}
                   >
                     <Pencil className="mr-1 h-3 w-3" />
-                    Bearbeiten
+                    {t('common:actions.edit')}
                   </Button>
                 </div>
               </CardHeader>
@@ -130,19 +132,19 @@ export function CriteriaLevelEditor({ dimensions, onDimensionsChange }: Criteria
                   <div className={`p-2 rounded-lg ${dimensionColors[editingDimension.id].bg}`}>
                     <DimensionIcon dimensionId={editingDimension.id} />
                   </div>
-                  {editingDimension.name} - Skala bearbeiten
+                  {editingDimension.name} - {t('criteria.editLevels')}
                 </>
               )}
             </DialogTitle>
             <DialogDescription>
-              Passen Sie die Titel und Beschreibungen für jede Bewertungsstufe an
+              {t('criteria.editLevelsDesc')}
             </DialogDescription>
           </DialogHeader>
           
           {editingDimension && (
             <div className="space-y-4 py-4">
               <div className="space-y-2">
-                <Label>Dimensionsbeschreibung</Label>
+                <Label>{t('families.familyDescription')}</Label>
                 <Textarea
                   value={editingDimension.description}
                   onChange={(e) => setEditingDimension({ ...editingDimension, description: e.target.value })}
@@ -151,7 +153,7 @@ export function CriteriaLevelEditor({ dimensions, onDimensionsChange }: Criteria
               </div>
               
               <div className="space-y-4">
-                <Label>Bewertungsstufen</Label>
+                <Label>{t('criteria.editLevels')}</Label>
                 {editingDimension.levels.map((level, index) => (
                   <div key={level.level} className="rounded-lg border p-4 space-y-3">
                     <div className="flex items-center gap-3">
@@ -161,14 +163,14 @@ export function CriteriaLevelEditor({ dimensions, onDimensionsChange }: Criteria
                       <Input
                         value={level.title}
                         onChange={(e) => handleLevelChange(index, 'title', e.target.value)}
-                        placeholder="Titel der Stufe"
+                        placeholder={t('families.familyNamePlaceholder')}
                         className="flex-1"
                       />
                     </div>
                     <Textarea
                       value={level.description}
                       onChange={(e) => handleLevelChange(index, 'description', e.target.value)}
-                      placeholder="Beschreibung dieser Stufe..."
+                      placeholder={t('families.familyDescPlaceholder')}
                       rows={2}
                     />
                   </div>
@@ -179,11 +181,11 @@ export function CriteriaLevelEditor({ dimensions, onDimensionsChange }: Criteria
           
           <DialogFooter>
             <Button variant="outline" onClick={() => setIsEditOpen(false)}>
-              Abbrechen
+              {t('common:actions.cancel')}
             </Button>
             <Button onClick={handleSave}>
               <Save className="mr-2 h-4 w-4" />
-              Speichern
+              {t('common:actions.save')}
             </Button>
           </DialogFooter>
         </DialogContent>

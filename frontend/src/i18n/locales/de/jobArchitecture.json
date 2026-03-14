@@ -1,0 +1,71 @@
+{
+  "title": "Jobarchitektur",
+  "subtitle": "Verwalten Sie Job Families, Levels und Anforderungsprofile",
+  "tabs": {
+    "families": "Job Families & Levels",
+    "criteria": "Kriteriendimensionen",
+    "profiles": "Anforderungsprofile"
+  },
+  "families": {
+    "title": "Job Families",
+    "count": "{{count}} Familien",
+    "addFamily": "Neue Job Family",
+    "addFamilyDesc": "Erstellen Sie eine neue Job Family",
+    "familyName": "Name",
+    "familyNamePlaceholder": "z.B. Engineering",
+    "familyDescription": "Beschreibung",
+    "familyDescPlaceholder": "Beschreibung der Job Family...",
+    "noFamilies": "Keine Job Families vorhanden",
+    "noFamiliesHint": "Erstellen Sie Ihre erste Job Family",
+    "levels": "Levels",
+    "noLevels": "Keine Levels vorhanden",
+    "addLevel": "Level hinzufügen",
+    "levelName": "Level-Name",
+    "levelPlaceholder": "z.B. Junior, Senior",
+    "positions": "Positionen",
+    "positionsCount": "{{count}} Mitarbeiter",
+    "editFamily": "Family bearbeiten",
+    "deleteConfirm": "Möchten Sie diese Job Family wirklich löschen?",
+    "salaryRange": "Gehaltsspanne",
+    "avgSalary": "Ø Gehalt",
+    "employeeCount": "Mitarbeiter"
+  },
+  "criteria": {
+    "title": "Kriteriendimensionen",
+    "description": "Vier Dimensionen gemäß EU Pay Transparency Directive",
+    "editLevels": "Stufen bearbeiten",
+    "editLevelsDesc": "Passen Sie die Bewertungsstufen an",
+    "subCriteria": "Unterkriterien",
+    "subCriteriaCount": "{{count}} Kriterien",
+    "noSubCriteria": "Keine Unterkriterien definiert",
+    "editSubCriteria": "Unterkriterien bearbeiten"
+  },
+  "profiles": {
+    "title": "Anforderungsprofile",
+    "description": "Bewertungsprofile für alle Job Levels",
+    "noProfile": "Kein Anforderungsprofil definiert",
+    "noProfileHint": "Für diese Position wurde noch kein Profil erstellt.",
+    "requirementsProfile": "Anforderungsprofil",
+    "infoText": "Die Kriterien basieren auf der EU-Entgelttransparenzrichtlinie und umfassen die vier gesetzlich vorgeschriebenen Dimensionen: Kenntnisse, Belastung, Verantwortung und Arbeitsbedingungen.",
+    "level": "Stufe {{level}}"
+  },
+  "export": {
+    "title": "Export & Teilen",
+    "description": "Profil exportieren oder mit Vorgesetzten teilen",
+    "download": "Als Textdatei herunterladen",
+    "copy": "In Zwischenablage kopieren",
+    "copied": "In Zwischenablage kopiert!",
+    "email": "Per E-Mail an Vorgesetzte senden",
+    "emailPlaceholder": "E-Mail-Adresse des Vorgesetzten",
+    "send": "Senden",
+    "sent": "E-Mail wurde gesendet!",
+    "completionStatus": "Vollständigkeit",
+    "evaluated": "{{count}} von {{total}} Unterkriterien bewertet",
+    "complete": "Vollständig bewertet",
+    "incomplete": "Bewertung unvollständig",
+    "downloadFilename": "Anforderungsprofil_{{family}}_{{level}}.txt",
+    "exportHeader": "Anforderungsprofil: {{family}} - {{level}}",
+    "dimension": "Dimension: {{name}} (Ø {{avg}})",
+    "subCriterion": "  - {{name}}: {{value}}/5"
+  }
+}

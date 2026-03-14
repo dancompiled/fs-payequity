@@ -1,15 +1,7 @@
+import { useTranslation } from 'react-i18next';
 import { WizardStep } from '@/types/payequity';
 import { Check } from 'lucide-react';
 import { cn } from '@/lib/utils';
-
-const steps = [
-  { step: 0, label: 'Daten Upload' },
-  { step: 1, label: 'Jobarchitektur' },
-  { step: 2, label: 'Skalen' },
-  { step: 3, label: 'Kriterien' },
-  { step: 4, label: 'Profile' },
-  { step: 5, label: 'Dashboard' },
-];
 
 interface ProgressBarProps {
   currentStep: WizardStep;
@@ -17,6 +9,17 @@ interface ProgressBarProps {
 }
 
 export function ProgressBar({ currentStep, onStepClick }: ProgressBarProps) {
+  const { t } = useTranslation('wizard');
+
+  const steps = [
+    { step: 0, label: t('steps.dataUpload') },
+    { step: 1, label: t('steps.jobArchitecture') },
+    { step: 2, label: t('steps.scales') },
+    { step: 3, label: t('steps.criteria') },
+    { step: 4, label: t('steps.profiles') },
+    { step: 5, label: t('steps.dashboard') },
+  ];
+
   return (
     <div className="w-full bg-card border-b border-border px-6 py-4">
       <div className="flex items-center justify-between">

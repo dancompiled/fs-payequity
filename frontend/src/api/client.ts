@@ -1,3 +1,5 @@
+import i18n from '@/i18n/i18n';
+
 const API_BASE = "/api/v1";
 
 function getToken(): string | null {
@@ -16,6 +18,7 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   const token = getToken();
   const headers: Record<string, string> = {
     "Content-Type": "application/json",
+    "Accept-Language": i18n.language,
     ...((options.headers as Record<string, string>) || {}),
   };
 

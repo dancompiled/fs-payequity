@@ -1,0 +1,101 @@
+{
+  "title": "Pay Gap Dashboard",
+  "subtitle": "Übersicht und Analyse gemäß Art. 9 & 10 der EU Pay Transparency Directive",
+  "step6": {
+    "title": "Schritt 6: Pay Gap Dashboard (Art. 9 & 10)",
+    "subtitle": "Analyse und Visualisierung des Gender Pay Gaps nach Vergleichsgruppen"
+  },
+  "quickActions": {
+    "employees": "Mitarbeiter",
+    "employeesDesc": "Übersicht aller Mitarbeiter und Profile",
+    "jobArchitecture": "Jobarchitektur",
+    "jobArchitectureDesc": "Job Families, Levels und Positionen",
+    "reports": "Reports",
+    "reportsDesc": "Compliance-Berichte erstellen",
+    "dataSetup": "Daten-Setup",
+    "dataSetupDesc": "Wizard zur Dateneinrichtung starten"
+  },
+  "filters": {
+    "jobFamily": "Job Family",
+    "level": "Level",
+    "junior": "Junior",
+    "midLevel": "Mid-Level",
+    "senior": "Senior",
+    "lead": "Lead",
+    "manager": "Manager",
+    "specialist": "Specialist",
+    "leadManager": "Lead/Manager"
+  },
+  "loading": "Lade Vergleichsgruppen...",
+  "empty": {
+    "title": "Keine Vergleichsgruppen vorhanden",
+    "description": "Berechnen Sie die Vergleichsgruppen, um den Pay Gap zu analysieren.",
+    "computing": "Berechne...",
+    "compute": "Vergleichsgruppen berechnen"
+  },
+  "alerts": {
+    "title": "Kritische Abweichungen (>5% GPG)",
+    "description": "Diese Gruppen erfordern gemäß Art. 10 eine Analyse und ggf. Maßnahmen",
+    "employees": "{{count}} Mitarbeiter"
+  },
+  "chart": {
+    "title": "Gender Pay Gap nach Vergleichsgruppe",
+    "description": "Mean & Median GPG (in %) – Klicken Sie auf einen Balken für Details",
+    "clickDetails": "{{label}} – Klicken für Details",
+    "meanGpg": "Mean GPG",
+    "medianGpg": "Median GPG"
+  },
+  "statusOverview": {
+    "title": "Übersicht nach Status",
+    "description": "Verteilung der Vergleichsgruppen – Klicken für Details",
+    "okLabel": "OK (GPG <3%)",
+    "warningLabel": "Warnung (3-5%)",
+    "criticalLabel": "Kritisch (>5%)"
+  },
+  "table": {
+    "title": "Detailansicht Vergleichsgruppen",
+    "description": "Klicken Sie auf eine Spaltenüberschrift zum Sortieren, auf eine Zeile für Drilldown",
+    "generateReport": "Report generieren",
+    "jobFamilyLevel": "Job Family / Level",
+    "employees": "Mitarbeiter",
+    "trend": "Trend",
+    "noData": "Keine Daten für die gewählten Filter gefunden",
+    "status": "Status"
+  },
+  "actions": {
+    "noCritical": "Keine kritischen Abweichungen",
+    "noCriticalDesc": "Alle Vergleichsgruppen liegen unter dem 5%-Schwellenwert. Weiterhin regelmäßig monitoren.",
+    "title": "Empfohlene Maßnahmen",
+    "description": "Aktionen gemäß Art. 10 der EU Pay Transparency Directive für Gruppen mit GPG >5%",
+    "exportPdf": "Maßnahmenplan als PDF exportieren",
+    "priority": "Priorität: {{level}}",
+    "priorityHigh": "Hoch",
+    "priorityMedium": "Mittel",
+    "priorityLow": "Niedrig",
+    "rootCause": {
+      "title": "Ursachenanalyse durchführen",
+      "description": "Analysieren Sie die Vergütungsstrukturen der {{count}} Mitarbeiter in {{family}} - {{level}}. Identifizieren Sie Faktoren wie Betriebszugehörigkeit, Qualifikationen und Leistungsbeurteilungen.",
+      "timeframe": "2-4 Wochen"
+    },
+    "jointAssessment": {
+      "title": "Gemeinsame Entgeltbewertung (Art. 10)",
+      "description": "Führen Sie gemeinsam mit der Arbeitnehmervertretung eine Entgeltbewertung durch, um objektive Gründe für die Abweichung zu identifizieren oder auszuschließen.",
+      "timeframe": "4-6 Wochen"
+    },
+    "salaryAdjustment": {
+      "title": "Gehaltsanpassungsplan erstellen",
+      "description": "Bei {{gpg}}% Abweichung empfehlen wir einen strukturierten Plan zur schrittweisen Angleichung. Budget für Korrekturen einplanen.",
+      "timeframe": "1-3 Monate"
+    },
+    "communication": {
+      "title": "Transparenz-Kommunikation vorbereiten",
+      "description": "Bereiten Sie eine Kommunikation für betroffene Mitarbeiter vor, die den Status und geplante Maßnahmen erklärt.",
+      "timeframe": "2-4 Wochen"
+    },
+    "monitoring": {
+      "title": "Monitoring einrichten",
+      "description": "Etablieren Sie ein vierteljährliches Monitoring dieser Vergleichsgruppe, um Fortschritte zu verfolgen.",
+      "timeframe": "Fortlaufend"
+    }
+  }
+}

@@ -1,5 +1,7 @@
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
+import i18n from '@/i18n/i18n';
+import { formatDate, formatCurrency } from '@/lib/formatters';
 
 interface ReportData {
   period: string;
@@ -33,17 +35,16 @@ const mockComparisonGroups: ComparisonGroup[] = [
 ];
 
 export function generatePdfReport(data: ReportData): void {
+  const t = i18n.t.bind(i18n);
+  const locale = i18n.language;
+
   const doc = new jsPDF();
   const pageWidth = doc.internal.pageSize.getWidth();
   const margin = 20;
   let yPos = 20;
 
-  const companyName = data.companyName || 'Ihr Unternehmen';
-  const reportDate = new Date().toLocaleDateString('de-DE', {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-  });
+  const companyName = data.companyName || t('reports:pdf.companyDefault');
+  const reportDate = formatDate(new Date(), locale);
 
   // Helper function to add new page if needed
   const checkNewPage = (requiredSpace: number) => {
@@ -56,17 +57,17 @@ export function generatePdfReport(data: ReportData): void {
   // Title
   doc.setFontSize(22);
   doc.setFont('helvetica', 'bold');
-  doc.text('Gender Pay Gap Report', pageWidth / 2, yPos, { align: 'center' });
+  doc.text(t('reports:pdf.title'), pageWidth / 2, yPos, { align: 'center' });
   yPos += 10;
 
   doc.setFontSize(14);
   doc.setFont('helvetica', 'normal');
-  doc.text(`${companyName} - Geschäftsjahr ${data.period}`, pageWidth / 2, yPos, { align: 'center' });
+  doc.text(`${companyName} - ${t('reports:pdf.fiscalYear', { period: data.period })}`, pageWidth / 2, yPos, { align: 'center' });
   yPos += 8;
 
   doc.setFontSize(10);
   doc.setTextColor(100);
-  doc.text(`Erstellt am: ${reportDate}`, pageWidth / 2, yPos, { align: 'center' });
+  doc.text(t('reports:pdf.createdAt', { date: reportDate }), pageWidth / 2, yPos, { align: 'center' });
   doc.setTextColor(0);
   yPos += 15;
 
@@ -80,29 +81,29 @@ export function generatePdfReport(data: ReportData): void {
     checkNewPage(60);
     doc.setFontSize(16);
     doc.setFont('helvetica', 'bold');
-    doc.text('1. Zusammenfassung', margin, yPos);
+    doc.text(t('reports:pdf.summaryTitle'), margin, yPos);
     yPos += 10;
 
     doc.setFontSize(10);
     doc.setFont('helvetica', 'normal');
-    
+
     const totalEmployees = mockComparisonGroups.reduce((sum, g) => sum + g.employees, 0);
     const totalMale = mockComparisonGroups.reduce((sum, g) => sum + g.maleCount, 0);
     const totalFemale = mockComparisonGroups.reduce((sum, g) => sum + g.femaleCount, 0);
     const avgGpg = mockComparisonGroups.reduce((sum, g) => sum + g.meanGpg, 0) / mockComparisonGroups.length;
     const criticalGroups = mockComparisonGroups.filter(g => g.status === 'red').length;
-    
+
     const summaryText = [
-      `Dieser Bericht analysiert den Gender Pay Gap gemäß der EU Pay Transparency Directive`,
-      `für das Geschäftsjahr ${data.period}.`,
+      t('reports:pdf.summaryIntro'),
+      t('reports:pdf.forFiscalYear', { period: data.period }),
       ``,
-      `Überblick:`,
-      `• Gesamtanzahl Mitarbeiter: ${totalEmployees}`,
-      `• Männliche Mitarbeiter: ${totalMale} (${((totalMale/totalEmployees)*100).toFixed(1)}%)`,
-      `• Weibliche Mitarbeiter: ${totalFemale} (${((totalFemale/totalEmployees)*100).toFixed(1)}%)`,
-      `• Anzahl Vergleichsgruppen: ${mockComparisonGroups.length}`,
-      `• Durchschnittlicher GPG (Mean): ${avgGpg.toFixed(1)}%`,
-      `• Kritische Abweichungen (>5%): ${criticalGroups} Gruppen`,
+      t('reports:pdf.overview'),
+      `• ${t('reports:pdf.totalEmployees', { count: totalEmployees })}`,
+      `• ${t('reports:pdf.maleEmployees', { count: totalMale, percent: ((totalMale / totalEmployees) * 100).toFixed(1) })}`,
+      `• ${t('reports:pdf.femaleEmployees', { count: totalFemale, percent: ((totalFemale / totalEmployees) * 100).toFixed(1) })}`,
+      `• ${t('reports:pdf.comparisonGroupCount', { count: mockComparisonGroups.length })}`,
+      `• ${t('reports:pdf.avgGpg', { value: avgGpg.toFixed(1) })}`,
+      `• ${t('reports:pdf.criticalGroups', { count: criticalGroups })}`,
     ];
 
     summaryText.forEach(line => {
@@ -117,21 +118,21 @@ export function generatePdfReport(data: ReportData): void {
     checkNewPage(80);
     doc.setFontSize(16);
     doc.setFont('helvetica', 'bold');
-    doc.text('2. Gender Pay Gap Analyse', margin, yPos);
+    doc.text(t('reports:pdf.gpgTitle'), margin, yPos);
     yPos += 10;
 
     doc.setFontSize(10);
     doc.setFont('helvetica', 'normal');
 
     const gpgExplanation = [
-      'Der Gender Pay Gap (GPG) misst die Differenz zwischen dem durchschnittlichen',
-      'Bruttostundenlohn von Männern und Frauen. Ein positiver Wert bedeutet, dass',
-      'Männer im Durchschnitt mehr verdienen.',
+      t('reports:pdf.gpgExplanation1'),
+      t('reports:pdf.gpgExplanation2'),
+      t('reports:pdf.gpgExplanation3'),
       '',
-      'Bewertungsskala:',
-      '• Grün (OK): GPG < 3% - Keine Maßnahmen erforderlich',
-      '• Gelb (Warnung): GPG 3-5% - Monitoring empfohlen',
-      '• Rot (Kritisch): GPG > 5% - Analyse und Maßnahmen gemäß Art. 10 erforderlich',
+      t('reports:pdf.ratingScale'),
+      `• ${t('reports:pdf.greenOk')}`,
+      `• ${t('reports:pdf.yellowWarning')}`,
+      `• ${t('reports:pdf.redCritical')}`,
     ];
 
     gpgExplanation.forEach(line => {
@@ -149,11 +150,11 @@ export function generatePdfReport(data: ReportData): void {
 
     autoTable(doc, {
       startY: yPos,
-      head: [['Status', 'Anzahl Gruppen', 'Anteil']],
+      head: [[t('reports:pdf.statusHeader'), t('reports:pdf.groupCount'), t('reports:pdf.share')]],
       body: [
-        ['OK (< 3%)', statusCounts.green.toString(), `${((statusCounts.green / mockComparisonGroups.length) * 100).toFixed(0)}%`],
-        ['Warnung (3-5%)', statusCounts.yellow.toString(), `${((statusCounts.yellow / mockComparisonGroups.length) * 100).toFixed(0)}%`],
-        ['Kritisch (> 5%)', statusCounts.red.toString(), `${((statusCounts.red / mockComparisonGroups.length) * 100).toFixed(0)}%`],
+        [t('reports:pdf.okLabel'), statusCounts.green.toString(), `${((statusCounts.green / mockComparisonGroups.length) * 100).toFixed(0)}%`],
+        [t('reports:pdf.warningLabel'), statusCounts.yellow.toString(), `${((statusCounts.yellow / mockComparisonGroups.length) * 100).toFixed(0)}%`],
+        [t('reports:pdf.criticalLabel'), statusCounts.red.toString(), `${((statusCounts.red / mockComparisonGroups.length) * 100).toFixed(0)}%`],
       ],
       margin: { left: margin },
       styles: { fontSize: 9 },
@@ -168,12 +169,12 @@ export function generatePdfReport(data: ReportData): void {
     checkNewPage(100);
     doc.setFontSize(16);
     doc.setFont('helvetica', 'bold');
-    doc.text('3. Vergleichsgruppen', margin, yPos);
+    doc.text(t('reports:pdf.compGroupsTitle'), margin, yPos);
     yPos += 10;
 
     doc.setFontSize(10);
     doc.setFont('helvetica', 'normal');
-    doc.text('Detaillierte Aufschlüsselung des GPG nach Job Family und Level:', margin, yPos);
+    doc.text(t('reports:pdf.compGroupsDesc'), margin, yPos);
     yPos += 8;
 
     const tableData = mockComparisonGroups.map(g => [
@@ -182,12 +183,23 @@ export function generatePdfReport(data: ReportData): void {
       `${g.maleCount}/${g.femaleCount}`,
       `${g.meanGpg > 0 ? '+' : ''}${g.meanGpg.toFixed(1)}%`,
       `${g.medianGpg > 0 ? '+' : ''}${g.medianGpg.toFixed(1)}%`,
-      g.status === 'green' ? 'OK' : g.status === 'yellow' ? 'Warnung' : 'Kritisch',
+      g.status === 'green'
+        ? t('reports:pdf.statusOk')
+        : g.status === 'yellow'
+          ? t('reports:pdf.statusWarning')
+          : t('reports:pdf.statusCritical'),
     ]);
 
     autoTable(doc, {
       startY: yPos,
-      head: [['Gruppe', 'MA', 'M/W', 'Mean GPG', 'Median GPG', 'Status']],
+      head: [[
+        t('reports:pdf.groupHeader'),
+        t('reports:pdf.empHeader'),
+        t('reports:pdf.mfHeader'),
+        'Mean GPG',
+        'Median GPG',
+        'Status',
+      ]],
       body: tableData,
       margin: { left: margin },
       styles: { fontSize: 8 },
@@ -199,10 +211,10 @@ export function generatePdfReport(data: ReportData): void {
       didParseCell: (cellData: any) => {
         if (cellData.section === 'body' && cellData.column.index === 5) {
           const value = cellData.cell.raw;
-          if (value === 'Kritisch') {
+          if (value === t('reports:pdf.statusCritical')) {
             cellData.cell.styles.textColor = [220, 38, 38];
             cellData.cell.styles.fontStyle = 'bold';
-          } else if (value === 'Warnung') {
+          } else if (value === t('reports:pdf.statusWarning')) {
             cellData.cell.styles.textColor = [234, 179, 8];
           } else {
             cellData.cell.styles.textColor = [34, 197, 94];
@@ -219,31 +231,31 @@ export function generatePdfReport(data: ReportData): void {
     checkNewPage(80);
     doc.setFontSize(16);
     doc.setFont('helvetica', 'bold');
-    doc.text('4. Methodik', margin, yPos);
+    doc.text(t('reports:pdf.methodologyTitle'), margin, yPos);
     yPos += 10;
 
     doc.setFontSize(10);
     doc.setFont('helvetica', 'normal');
 
     const methodologyText = [
-      'Berechnungsgrundlagen:',
+      t('reports:pdf.methodologyContent.calcBasis'),
       '',
-      '• Mean GPG: Differenz der durchschnittlichen Vergütung zwischen Männern',
-      '  und Frauen, geteilt durch die durchschnittliche männliche Vergütung.',
+      `• ${t('reports:pdf.methodologyContent.meanGpg')}`,
+      `  ${t('reports:pdf.methodologyContent.meanGpgCont')}`,
       '',
-      '• Median GPG: Differenz der Median-Vergütung zwischen Männern und Frauen,',
-      '  geteilt durch den Median der männlichen Vergütung.',
+      `• ${t('reports:pdf.methodologyContent.medianGpg')}`,
+      `  ${t('reports:pdf.methodologyContent.medianGpgCont')}`,
       '',
-      '• Vergleichsgruppen: Gebildet nach Job Family und Job Level gemäß der',
-      '  geschlechtsneutralen Arbeitsbewertung nach Art. 4 der EU-Richtlinie.',
+      `• ${t('reports:pdf.methodologyContent.compGroups')}`,
+      `  ${t('reports:pdf.methodologyContent.compGroupsCont')}`,
       '',
-      '• Vergütungskomponenten: Grundgehalt, Zulagen, Boni und Überstundenvergütung',
-      '  wurden in die Gesamtvergütung einbezogen.',
+      `• ${t('reports:pdf.methodologyContent.compComponents')}`,
+      `  ${t('reports:pdf.methodologyContent.compComponentsCont')}`,
       '',
-      'Rechtliche Grundlage:',
-      '• EU Pay Transparency Directive 2023/970',
-      '• Artikel 9: Berichtspflichten für Arbeitgeber',
-      '• Artikel 10: Gemeinsame Entgeltbewertung bei Abweichungen > 5%',
+      t('reports:pdf.methodologyContent.legalBasis'),
+      `• ${t('reports:pdf.methodologyContent.euDirective')}`,
+      `• ${t('reports:pdf.methodologyContent.article9')}`,
+      `• ${t('reports:pdf.methodologyContent.article10')}`,
     ];
 
     methodologyText.forEach(line => {
@@ -260,7 +272,7 @@ export function generatePdfReport(data: ReportData): void {
     doc.setFontSize(8);
     doc.setTextColor(150);
     doc.text(
-      `Seite ${i} von ${totalPages} | Gender Pay Gap Report ${data.period} | Vertraulich`,
+      t('reports:pdf.footer', { page: i, total: totalPages, period: data.period }),
       pageWidth / 2,
       doc.internal.pageSize.getHeight() - 10,
       { align: 'center' }

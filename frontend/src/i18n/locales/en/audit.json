@@ -1,0 +1,41 @@
+{
+  "title": "Audit Centre",
+  "subtitle": "Complete logging of all system activities",
+  "userFilter": "User",
+  "allUsers": "All Users",
+  "typeFilter": "Type",
+  "allTypes": "All Types",
+  "types": {
+    "upload": "Upload",
+    "edit": "Edit",
+    "create": "Create",
+    "update": "Update",
+    "delete": "Delete",
+    "generate": "Report",
+    "login": "Login"
+  },
+  "loading": "Loading audit events...",
+  "activityLog": "Activity Log",
+  "eventsFound": "{{count}} events found",
+  "csvExport": "Export CSV",
+  "noEvents": "No audit events found",
+  "table": {
+    "timestamp": "Timestamp",
+    "user": "User",
+    "action": "Action",
+    "target": "Target",
+    "type": "Type"
+  },
+  "documents": {
+    "title": "Documents",
+    "description": "Policies and methodology documentation",
+    "upload": "Upload document",
+    "noDocuments": "No documents available"
+  },
+  "stats": {
+    "title": "Activity Statistics",
+    "today": "Today",
+    "thisWeek": "This Week",
+    "thisMonth": "This Month"
+  }
+}

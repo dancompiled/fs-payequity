@@ -17,7 +17,7 @@ class CsvImporterService
     lines = content.strip.split("\n")
 
     if lines.size < 2
-      return failure("CSV file contains no data rows")
+      return failure(I18n.t('errors.csv_no_data'))
     end
 
     headers = lines[0].split(";").map { |h| h.strip.downcase }
@@ -78,7 +78,7 @@ class CsvImporterService
   def parse_row(values, hmap, line_num)
     employee_code = val(values, hmap, :id)
     unless employee_code.present?
-      @errors << { line: line_num, error: "Missing employee ID" }
+      @errors << { line: line_num, error: I18n.t('errors.missing_employee_id') }
       return
     end
 

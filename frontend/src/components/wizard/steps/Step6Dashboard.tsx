@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useFormatting } from '@/hooks/useFormatting';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -27,6 +29,8 @@ const alertGroups = [
 ];
 
 export default function Step6Dashboard() {
+  const { t } = useTranslation(['dashboard', 'common']);
+  const { formatPercent } = useFormatting();
   const { comparisonGroups, jobFamilies } = useWizard();
   const [selectedFamily, setSelectedFamily] = useState<string>('all');
   const [selectedLevel, setSelectedLevel] = useState<string>('all');
@@ -36,10 +40,10 @@ export default function Step6Dashboard() {
     <div className="space-y-6">
       <div>
         <h2 className="text-2xl font-semibold text-foreground">
-          Schritt 6: Pay Gap Dashboard (Art. 9 & 10)
+          {t('dashboard:step6.title')}
         </h2>
         <p className="mt-1 text-muted-foreground">
-          Analyse und Visualisierung des Gender Pay Gaps nach Vergleichsgruppen
+          {t('dashboard:step6.subtitle')}
         </p>
       </div>
 
@@ -49,14 +53,14 @@ export default function Step6Dashboard() {
           <div className="flex flex-wrap items-center gap-4">
             <div className="flex items-center gap-2">
               <Filter className="h-4 w-4 text-muted-foreground" />
-              <span className="text-sm font-medium">Filter:</span>
+              <span className="text-sm font-medium">{t('common:filter.label')}</span>
             </div>
             <Select value={selectedFamily} onValueChange={setSelectedFamily}>
               <SelectTrigger className="w-40">
-                <SelectValue placeholder="Job Family" />
+                <SelectValue placeholder={t('dashboard:filters.jobFamily')} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">Alle Families</SelectItem>
+                <SelectItem value="all">{t('common:filter.allFamilies')}</SelectItem>
                 {jobFamilies.map((fam) => (
                   <SelectItem key={fam.id} value={fam.id}>
                     {fam.name}
@@ -66,19 +70,19 @@ export default function Step6Dashboard() {
             </Select>
             <Select value={selectedLevel} onValueChange={setSelectedLevel}>
               <SelectTrigger className="w-40">
-                <SelectValue placeholder="Level" />
+                <SelectValue placeholder={t('dashboard:filters.level')} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">Alle Levels</SelectItem>
-                <SelectItem value="junior">Junior</SelectItem>
-                <SelectItem value="mid">Mid-Level</SelectItem>
-                <SelectItem value="senior">Senior</SelectItem>
-                <SelectItem value="lead">Lead/Manager</SelectItem>
+                <SelectItem value="all">{t('common:filter.allLevels')}</SelectItem>
+                <SelectItem value="junior">{t('dashboard:filters.junior')}</SelectItem>
+                <SelectItem value="mid">{t('dashboard:filters.midLevel')}</SelectItem>
+                <SelectItem value="senior">{t('dashboard:filters.senior')}</SelectItem>
+                <SelectItem value="lead">{t('dashboard:filters.leadManager')}</SelectItem>
               </SelectContent>
             </Select>
             <Select value={selectedPeriod} onValueChange={setSelectedPeriod}>
               <SelectTrigger className="w-32">
-                <SelectValue placeholder="Periode" />
+                <SelectValue placeholder={t('common:filter.period')} />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="2025">2025</SelectItem>
@@ -96,10 +100,10 @@ export default function Step6Dashboard() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-danger">
               <AlertTriangle className="h-5 w-5" />
-              Kritische Abweichungen (&gt;5% GPG)
+              {t('dashboard:alerts.title')}
             </CardTitle>
             <CardDescription>
-              Diese Gruppen erfordern gemäß Art. 10 eine Analyse und ggf. Maßnahmen
+              {t('dashboard:alerts.description')}
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -114,12 +118,12 @@ export default function Step6Dashboard() {
                       {group.jobFamily} - {group.jobLevel}
                     </p>
                     <p className="text-sm text-muted-foreground">
-                      {group.employees} Mitarbeiter
+                      {t('dashboard:alerts.employees', { count: group.employees })}
                     </p>
                   </div>
                   <div className="text-right">
-                    <p className="text-xl font-bold text-danger">+{group.gpg}%</p>
-                    <StatusBadge status="red" label="Kritisch" />
+                    <p className="text-xl font-bold text-danger">+{formatPercent(group.gpg, 1)}</p>
+                    <StatusBadge status="red" label={t('common:status.critical')} />
                   </div>
                 </div>
               ))}
@@ -132,8 +136,8 @@ export default function Step6Dashboard() {
       <div className="grid gap-6 lg:grid-cols-2">
         <Card className="card-shadow">
           <CardHeader>
-            <CardTitle>Gender Pay Gap nach Vergleichsgruppe</CardTitle>
-            <CardDescription>Mean & Median GPG (in %)</CardDescription>
+            <CardTitle>{t('dashboard:chart.title')}</CardTitle>
+            <CardDescription>{t('dashboard:chart.description')}</CardDescription>
           </CardHeader>
           <CardContent>
             <div className="h-80">
@@ -150,7 +154,7 @@ export default function Step6Dashboard() {
                   />
                   <YAxis
                     tick={{ fontSize: 12 }}
-                    tickFormatter={(value) => `${value}%`}
+                    tickFormatter={(value) => formatPercent(value, 1)}
                     className="fill-muted-foreground"
                   />
                   <Tooltip
@@ -159,11 +163,11 @@ export default function Step6Dashboard() {
                       border: '1px solid hsl(var(--border))',
                       borderRadius: '8px',
                     }}
-                    formatter={(value: number) => [`${value.toFixed(1)}%`, '']}
+                    formatter={(value: number) => [formatPercent(value, 1), '']}
                   />
                   <Legend />
-                  <Bar dataKey="mean" name="Mean GPG" fill="hsl(211, 100%, 50%)" radius={[4, 4, 0, 0]} />
-                  <Bar dataKey="median" name="Median GPG" fill="hsl(134, 61%, 41%)" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="mean" name={t('dashboard:chart.meanGpg')} fill="hsl(211, 100%, 50%)" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="median" name={t('dashboard:chart.medianGpg')} fill="hsl(134, 61%, 41%)" radius={[4, 4, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -172,8 +176,8 @@ export default function Step6Dashboard() {
 
         <Card className="card-shadow">
           <CardHeader>
-            <CardTitle>Übersicht nach Status</CardTitle>
-            <CardDescription>Verteilung der Vergleichsgruppen</CardDescription>
+            <CardTitle>{t('dashboard:statusOverview.title')}</CardTitle>
+            <CardDescription>{t('dashboard:statusOverview.description')}</CardDescription>
           </CardHeader>
           <CardContent>
             <div className="space-y-6">
@@ -181,7 +185,7 @@ export default function Step6Dashboard() {
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
                     <div className="h-4 w-4 rounded-full bg-success" />
-                    <span className="font-medium">OK (GPG &lt;3%)</span>
+                    <span className="font-medium">{t('dashboard:statusOverview.okLabel')}</span>
                   </div>
                   <span className="text-2xl font-bold text-success">5</span>
                 </div>
@@ -194,7 +198,7 @@ export default function Step6Dashboard() {
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
                     <div className="h-4 w-4 rounded-full bg-warning" />
-                    <span className="font-medium">Warnung (3-5%)</span>
+                    <span className="font-medium">{t('dashboard:statusOverview.warningLabel')}</span>
                   </div>
                   <span className="text-2xl font-bold text-warning">1</span>
                 </div>
@@ -207,7 +211,7 @@ export default function Step6Dashboard() {
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
                     <div className="h-4 w-4 rounded-full bg-danger" />
-                    <span className="font-medium">Kritisch (&gt;5%)</span>
+                    <span className="font-medium">{t('dashboard:statusOverview.criticalLabel')}</span>
                   </div>
                   <span className="text-2xl font-bold text-danger">3</span>
                 </div>
@@ -225,12 +229,12 @@ export default function Step6Dashboard() {
         <CardHeader>
           <div className="flex items-center justify-between">
             <div>
-              <CardTitle>Detailansicht Vergleichsgruppen</CardTitle>
-              <CardDescription>Klicken Sie auf eine Zeile für Drilldown</CardDescription>
+              <CardTitle>{t('dashboard:table.title')}</CardTitle>
+              <CardDescription>{t('dashboard:table.description')}</CardDescription>
             </div>
             <Button variant="outline">
               <FileText className="mr-2 h-4 w-4" />
-              Report generieren
+              {t('dashboard:table.generateReport')}
             </Button>
           </div>
         </CardHeader>
@@ -238,13 +242,13 @@ export default function Step6Dashboard() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Job Family</TableHead>
-                <TableHead>Level</TableHead>
-                <TableHead className="text-center">Mitarbeiter</TableHead>
-                <TableHead className="text-center">Mean GPG</TableHead>
-                <TableHead className="text-center">Median GPG</TableHead>
-                <TableHead className="text-center">Status</TableHead>
-                <TableHead className="text-center">Trend</TableHead>
+                <TableHead>{t('dashboard:filters.jobFamily')}</TableHead>
+                <TableHead>{t('dashboard:filters.level')}</TableHead>
+                <TableHead className="text-center">{t('dashboard:table.employees')}</TableHead>
+                <TableHead className="text-center">{t('dashboard:chart.meanGpg')}</TableHead>
+                <TableHead className="text-center">{t('dashboard:chart.medianGpg')}</TableHead>
+                <TableHead className="text-center">{t('dashboard:table.status')}</TableHead>
+                <TableHead className="text-center">{t('dashboard:table.trend')}</TableHead>
                 <TableHead />
               </TableRow>
             </TableHeader>
@@ -268,10 +272,10 @@ export default function Step6Dashboard() {
                       </div>
                     </TableCell>
                     <TableCell className="text-center font-mono">
-                      {row.mean > 0 ? '+' : ''}{row.mean.toFixed(1)}%
+                      {row.mean > 0 ? '+' : ''}{formatPercent(row.mean, 1)}
                     </TableCell>
                     <TableCell className="text-center font-mono">
-                      {row.median > 0 ? '+' : ''}{row.median.toFixed(1)}%
+                      {row.median > 0 ? '+' : ''}{formatPercent(row.median, 1)}
                     </TableCell>
                     <TableCell className="text-center">
                       <StatusBadge status={status} />

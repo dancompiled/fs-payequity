@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Badge } from '@/components/ui/badge';
@@ -29,58 +30,59 @@ interface Dimension {
   subCriteria: SubCriterion[];
 }
 
-const initialDimensions: Dimension[] = [
+const createInitialDimensions = (t: (key: string) => string): Dimension[] => [
   {
     id: 'skills',
-    name: 'Kompetenzen',
+    name: t('dimensions.skills'),
     icon: <Brain className="h-5 w-5" />,
-    description: 'Erforderliche fachliche, methodische und soziale Kompetenzen',
+    description: t('dimensions.skillsDesc'),
     subCriteria: [
-      { id: 's1', name: 'Fachliche Qualifikation', description: 'Erforderliche Ausbildung und Zertifizierungen', scope: { type: 'all' } },
-      { id: 's2', name: 'Berufserfahrung', description: 'Jahre relevanter Berufserfahrung', scope: { type: 'all' } },
-      { id: 's3', name: 'Sprachkenntnisse', description: 'Erforderliche Sprachkenntnisse', scope: { type: 'all' } },
-      { id: 's4', name: 'IT-Kenntnisse', description: 'Technische Fähigkeiten und Softwarekenntnisse', scope: { type: 'all' } },
+      { id: 's1', name: t('subCriteria.technicalQualification'), description: t('subCriteria.technicalQualificationDesc'), scope: { type: 'all' } },
+      { id: 's2', name: t('subCriteria.workExperience'), description: t('subCriteria.workExperienceDesc'), scope: { type: 'all' } },
+      { id: 's3', name: t('subCriteria.languageSkills'), description: t('subCriteria.languageSkillsDesc'), scope: { type: 'all' } },
+      { id: 's4', name: t('subCriteria.itSkills'), description: t('subCriteria.itSkillsDesc'), scope: { type: 'all' } },
     ],
   },
   {
     id: 'effort',
-    name: 'Belastung',
+    name: t('dimensions.effort'),
     icon: <Dumbbell className="h-5 w-5" />,
-    description: 'Regelmäßige körperliche, geistige und psychische Beanspruchung',
+    description: t('dimensions.effortDesc'),
     subCriteria: [
-      { id: 'e1', name: 'Physische Belastung', description: 'Körperliche Anforderungen der Tätigkeit', scope: { type: 'all' } },
-      { id: 'e2', name: 'Psychische Belastung', description: 'Mentale Anforderungen und Stresslevel', scope: { type: 'all' } },
-      { id: 'e3', name: 'Arbeitsintensität', description: 'Arbeitstempo und Deadlines', scope: { type: 'all' } },
+      { id: 'e1', name: t('subCriteria.physicalStrain'), description: t('subCriteria.physicalStrainDesc'), scope: { type: 'all' } },
+      { id: 'e2', name: t('subCriteria.mentalStrain'), description: t('subCriteria.mentalStrainDesc'), scope: { type: 'all' } },
+      { id: 'e3', name: t('subCriteria.workIntensity'), description: t('subCriteria.workIntensityDesc'), scope: { type: 'all' } },
     ],
   },
   {
     id: 'responsibility',
-    name: 'Verantwortung',
+    name: t('dimensions.responsibility'),
     icon: <Shield className="h-5 w-5" />,
-    description: 'Umfang der Verantwortung für Aufgaben, Entscheidungen und Ressourcen',
+    description: t('dimensions.responsibilityDesc'),
     subCriteria: [
-      { id: 'r1', name: 'Personalverantwortung', description: 'Anzahl direkt unterstellter Mitarbeiter', scope: { type: 'all' } },
-      { id: 'r2', name: 'Budgetverantwortung', description: 'Höhe des verwalteten Budgets', scope: { type: 'all' } },
-      { id: 'r3', name: 'Strategische Verantwortung', description: 'Einfluss auf Unternehmensstrategie', scope: { type: 'level', value: 'Senior' } },
-      { id: 'r4', name: 'Kundenverantwortung', description: 'Direkte Kundenbeziehungen', scope: { type: 'family', value: 'Sales' } },
+      { id: 'r1', name: t('subCriteria.staffResponsibility'), description: t('subCriteria.staffResponsibilityDesc'), scope: { type: 'all' } },
+      { id: 'r2', name: t('subCriteria.budgetResponsibility'), description: t('subCriteria.budgetResponsibilityDesc'), scope: { type: 'all' } },
+      { id: 'r3', name: t('subCriteria.strategicResponsibility'), description: t('subCriteria.strategicResponsibilityDesc'), scope: { type: 'level', value: 'Senior' } },
+      { id: 'r4', name: t('subCriteria.customerResponsibility'), description: t('subCriteria.customerResponsibilityDesc'), scope: { type: 'family', value: 'Sales' } },
     ],
   },
   {
     id: 'workingConditions',
-    name: 'Arbeitsbedingungen',
+    name: t('dimensions.workingConditions'),
     icon: <Factory className="h-5 w-5" />,
-    description: 'Äußere und organisatorische Bedingungen der Tätigkeit',
+    description: t('dimensions.workingConditionsDesc'),
     subCriteria: [
-      { id: 'w1', name: 'Arbeitsumgebung', description: 'Physische Arbeitsbedingungen', scope: { type: 'all' } },
-      { id: 'w2', name: 'Arbeitszeiten', description: 'Schichtarbeit, Bereitschaft, Überstunden', scope: { type: 'all' } },
-      { id: 'w3', name: 'Reisetätigkeit', description: 'Erforderliche Dienstreisen', scope: { type: 'family', value: 'Sales' } },
+      { id: 'w1', name: t('subCriteria.workEnvironment'), description: t('subCriteria.workEnvironmentDesc'), scope: { type: 'all' } },
+      { id: 'w2', name: t('subCriteria.workingHours'), description: t('subCriteria.workingHoursDesc'), scope: { type: 'all' } },
+      { id: 'w3', name: t('subCriteria.travelRequired'), description: t('subCriteria.travelRequiredDesc'), scope: { type: 'family', value: 'Sales' } },
     ],
   },
 ];
 
 export default function Step3CriteriaFramework() {
+  const { t } = useTranslation('wizard');
   const { jobFamilies } = useWizard();
-  const [dimensions, setDimensions] = useState(initialDimensions);
+  const [dimensions, setDimensions] = useState(() => createInitialDimensions(t));
   const [editingSubCriterion, setEditingSubCriterion] = useState<string | null>(null);
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
   const [selectedDimensionForAdd, setSelectedDimensionForAdd] = useState<string | null>(null);
@@ -190,12 +192,12 @@ export default function Step3CriteriaFramework() {
   };
 
   const getScopeLabel = (scope: SubCriterion['scope']) => {
-    if (scope.type === 'all') return 'Alle Positionen';
+    if (scope.type === 'all') return t('step3.scopeAll');
     switch (scope.type) {
-      case 'family': return `Family: ${scope.value}`;
-      case 'level': return `Level: ${scope.value}`;
-      case 'position': return `Position: ${scope.value}`;
-      default: return 'Alle Positionen';
+      case 'family': return t('step3.scopeFamilyLabel', { value: scope.value });
+      case 'level': return t('step3.scopeLevelLabel', { value: scope.value });
+      case 'position': return t('step3.scopePositionLabel', { value: scope.value });
+      default: return t('step3.scopeAll');
     }
   };
 
@@ -212,20 +214,19 @@ export default function Step3CriteriaFramework() {
     <div className="space-y-6">
       <div>
         <h2 className="text-2xl font-semibold text-foreground">
-          Schritt 3: Unterkriterien definieren
+          {t('step3.title')}
         </h2>
         <p className="mt-1 text-muted-foreground">
-          Definieren Sie Unterkriterien für jede Dimension und legen Sie deren Geltungsbereich fest.
-          Werte werden im nächsten Schritt bei den Anforderungsprofilen vergeben.
+          {t('step3.subtitle')}
         </p>
       </div>
 
       <div className="flex items-center gap-4 rounded-lg bg-accent/50 p-4">
         <BookOpen className="h-6 w-6 text-primary" />
         <div>
-          <p className="font-medium text-foreground">EU Pay Transparency Directive (2023/970)</p>
+          <p className="font-medium text-foreground">{t('step3.euDirective')}</p>
           <p className="text-sm text-muted-foreground">
-            Artikel 4 definiert geschlechtsneutrale Kriterien: Kompetenzen, Belastung, Verantwortung, Arbeitsbedingungen
+            {t('step3.euDirectiveDesc')}
           </p>
         </div>
       </div>
@@ -235,12 +236,8 @@ export default function Step3CriteriaFramework() {
         <div className="flex gap-3">
           <Info className="h-5 w-5 text-blue-600 shrink-0 mt-0.5" />
           <div className="text-sm text-blue-800">
-            <p className="font-medium mb-1">Workflow: Unterkriterien → Anforderungsprofile</p>
-            <p>
-              In diesem Schritt definieren Sie <strong>welche Unterkriterien</strong> bewertet werden sollen 
-              und <strong>für welche Positionen</strong> sie gelten. Die konkreten <strong>Erwartungswerte (1-5)</strong> werden 
-              im nächsten Schritt pro Job Level festgelegt.
-            </p>
+            <p className="font-medium mb-1">{t('step3.workflow')}</p>
+            <p dangerouslySetInnerHTML={{ __html: t('step3.workflowDesc') }} />
           </div>
         </div>
       </div>
@@ -249,9 +246,9 @@ export default function Step3CriteriaFramework() {
       <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
         <DialogContent className="max-w-lg">
           <DialogHeader>
-            <DialogTitle>Neues Unterkriterium hinzufügen</DialogTitle>
+            <DialogTitle>{t('step3.newSubCriterion')}</DialogTitle>
             <DialogDescription>
-              Erstellen Sie ein Unterkriterium für die ausgewählte Dimension
+              {t('step3.newSubCriterionDesc')}
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4 py-4">
@@ -261,20 +258,20 @@ export default function Step3CriteriaFramework() {
                 id="subName"
                 value={newSubCriterion.name}
                 onChange={(e) => setNewSubCriterion(prev => ({ ...prev, name: e.target.value }))}
-                placeholder="z.B. Projektmanagement"
+                placeholder={t('step3.namePlaceholder')}
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="subDescription">Beschreibung</Label>
+              <Label htmlFor="subDescription">{t('step3.descriptionLabel')}</Label>
               <Textarea
                 id="subDescription"
                 value={newSubCriterion.description}
                 onChange={(e) => setNewSubCriterion(prev => ({ ...prev, description: e.target.value }))}
-                placeholder="Beschreibung des Unterkriteriums..."
+                placeholder={t('step3.descriptionPlaceholder')}
               />
             </div>
             <div className="space-y-2">
-              <Label>Geltungsbereich</Label>
+              <Label>{t('step3.scope')}</Label>
               <Select 
                 value={newSubCriterion.scopeType} 
                 onValueChange={(val) => setNewSubCriterion(prev => ({ ...prev, scopeType: val as any, scopeValue: '' }))}
@@ -283,10 +280,10 @@ export default function Step3CriteriaFramework() {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">Alle Positionen</SelectItem>
-                  <SelectItem value="family">Bestimmte Job Family</SelectItem>
-                  <SelectItem value="level">Bestimmtes Level</SelectItem>
-                  <SelectItem value="position">Bestimmte Position</SelectItem>
+                  <SelectItem value="all">{t('step3.scopeAll')}</SelectItem>
+                  <SelectItem value="family">{t('step3.scopeFamily')}</SelectItem>
+                  <SelectItem value="level">{t('step3.scopeLevel')}</SelectItem>
+                  <SelectItem value="position">{t('step3.scopePosition')}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -301,7 +298,7 @@ export default function Step3CriteriaFramework() {
                   onValueChange={(val) => setNewSubCriterion(prev => ({ ...prev, scopeValue: val }))}
                 >
                   <SelectTrigger>
-                    <SelectValue placeholder="Auswählen..." />
+                    <SelectValue placeholder={t('step1.mapping.select')} />
                   </SelectTrigger>
                   <SelectContent>
                     {newSubCriterion.scopeType === 'family' && jobFamilies.map((f) => (
@@ -320,10 +317,10 @@ export default function Step3CriteriaFramework() {
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setIsAddDialogOpen(false)}>
-              Abbrechen
+              {t('common:actions.cancel')}
             </Button>
             <Button onClick={handleAddSubCriterion} disabled={!newSubCriterion.name.trim()}>
-              Hinzufügen
+              {t('common:actions.add')}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -348,7 +345,7 @@ export default function Step3CriteriaFramework() {
                   </div>
                 </div>
                 <Badge variant="outline">
-                  {dimension.subCriteria.length} Unterkriterien
+                  {t('step3.subCriteria', { count: dimension.subCriteria.length })}
                 </Badge>
               </div>
             </AccordionTrigger>
@@ -401,7 +398,7 @@ export default function Step3CriteriaFramework() {
                         {/* Scope Selection when editing */}
                         {editingSubCriterion === subCriterion.id && (
                           <div className="flex items-center gap-3 pt-2">
-                            <span className="text-sm font-medium">Geltungsbereich:</span>
+                            <span className="text-sm font-medium">{t('step3.scope')}:</span>
                             <Select 
                               value={subCriterion.scope.type} 
                               onValueChange={(val) => handleScopeChange(dimension.id, subCriterion.id, val as any)}
@@ -410,10 +407,10 @@ export default function Step3CriteriaFramework() {
                                 <SelectValue />
                               </SelectTrigger>
                               <SelectContent>
-                                <SelectItem value="all">Alle Positionen</SelectItem>
-                                <SelectItem value="family">Job Family</SelectItem>
-                                <SelectItem value="level">Level</SelectItem>
-                                <SelectItem value="position">Position</SelectItem>
+                                <SelectItem value="all">{t('step3.scopeAll')}</SelectItem>
+                                <SelectItem value="family">{t('step3.scopeFamily')}</SelectItem>
+                                <SelectItem value="level">{t('step3.scopeLevel')}</SelectItem>
+                                <SelectItem value="position">{t('step3.scopePosition')}</SelectItem>
                               </SelectContent>
                             </Select>
                             {subCriterion.scope.type !== 'all' && (
@@ -422,7 +419,7 @@ export default function Step3CriteriaFramework() {
                                 onValueChange={(val) => handleScopeChange(dimension.id, subCriterion.id, subCriterion.scope.type, val)}
                               >
                                 <SelectTrigger className="w-[150px] h-8">
-                                  <SelectValue placeholder="Auswählen..." />
+                                  <SelectValue placeholder={t('step1.mapping.select')} />
                                 </SelectTrigger>
                                 <SelectContent>
                                   {subCriterion.scope.type === 'family' && jobFamilies.map((f) => (
@@ -453,12 +450,12 @@ export default function Step3CriteriaFramework() {
                           {editingSubCriterion === subCriterion.id ? (
                             <>
                               <Check className="mr-1 h-4 w-4" />
-                              Speichern
+                              {t('common:actions.save')}
                             </>
                           ) : (
                             <>
                               <Pencil className="mr-1 h-4 w-4" />
-                              Bearbeiten
+                              {t('common:actions.edit')}
                             </>
                           )}
                         </Button>
@@ -476,7 +473,7 @@ export default function Step3CriteriaFramework() {
                 ))}
                 <Button variant="outline" size="sm" className="mt-2" onClick={() => openAddDialog(dimension.id)}>
                   <Plus className="mr-1 h-4 w-4" />
-                  Unterkriterium hinzufügen
+                  {t('step3.addSubCriterion')}
                 </Button>
               </div>
             </AccordionContent>

@@ -1,0 +1,64 @@
+{
+  "nav": {
+    "dashboard": "Dashboard",
+    "employees": "Employees",
+    "jobArchitecture": "Job Architecture",
+    "reports": "Reports",
+    "logout": "Logout"
+  },
+  "filter": {
+    "label": "Filter:",
+    "reset": "Reset filters",
+    "allFamilies": "All Families",
+    "allLevels": "All Levels",
+    "all": "All",
+    "search": "Search...",
+    "period": "Period"
+  },
+  "gender": {
+    "male": "Male",
+    "female": "Female",
+    "diverse": "Diverse",
+    "maleShort": "M",
+    "femaleShort": "F",
+    "diverseShort": "D"
+  },
+  "status": {
+    "ok": "OK",
+    "warning": "Warning",
+    "critical": "Critical"
+  },
+  "actions": {
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "edit": "Edit",
+    "add": "Add",
+    "back": "Back",
+    "next": "Next",
+    "close": "Close",
+    "download": "Download",
+    "upload": "Upload",
+    "export": "Export",
+    "preview": "Preview"
+  },
+  "loading": "Loading...",
+  "noData": "No data available",
+  "footer": "©2026 PayEquity GmbH. All rights reserved.",
+  "notFound": {
+    "title": "404",
+    "message": "Oops! Page not found",
+    "backHome": "Return to Home"
+  },
+  "compensation": {
+    "baseSalary": "Base Salary",
+    "allowances": "Allowances",
+    "bonuses": "Bonuses",
+    "overtime": "Overtime",
+    "total": "Total",
+    "totalCompensation": "Total Compensation"
+  },
+  "legal": "Legal",
+  "optional": "Optional",
+  "criteria": "Criteria"
+}

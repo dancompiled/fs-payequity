@@ -1,4 +1,5 @@
 import { useState, useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -6,8 +7,9 @@ import { Badge } from '@/components/ui/badge';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { useWizard } from '@/contexts/WizardContext';
-import { 
-  Upload, Download, CheckCircle, AlertCircle, FileText, XCircle, 
+import { useFormatting } from '@/hooks/useFormatting';
+import {
+  Upload, Download, CheckCircle, AlertCircle, FileText, XCircle,
   AlertTriangle, Check, Info, Users, Building2, ArrowRight
 } from 'lucide-react';
 import { Employee, RowValidation, FieldValidation } from '@/types/payequity';
@@ -16,24 +18,24 @@ import { Employee, RowValidation, FieldValidation } from '@/types/payequity';
 // Define required and optional fields
 interface FieldDefinition {
   key: string;
-  label: string;
+  labelKey: string;
   required: boolean;
   type: 'text' | 'number' | 'enum';
   enumValues?: string[];
 }
 
 const fieldDefinitions: FieldDefinition[] = [
-  { key: 'EmployeeID', label: 'Mitarbeiter-ID', required: true, type: 'text' },
-  { key: 'Gender', label: 'Geschlecht', required: true, type: 'enum', enumValues: ['male', 'female', 'diverse', 'm', 'f', 'd', 'männlich', 'weiblich', 'divers'] },
-  { key: 'Position', label: 'Position/Titel', required: true, type: 'text' },
-  { key: 'OrganizationUnit', label: 'Organisationseinheit', required: true, type: 'text' },
-  { key: 'Manager', label: 'Vorgesetzter', required: true, type: 'text' },
-  { key: 'BaseSalary', label: 'Grundgehalt', required: true, type: 'number' },
-  { key: 'Allowances', label: 'Zulagen', required: false, type: 'number' },
-  { key: 'Bonuses', label: 'Boni', required: false, type: 'number' },
-  { key: 'OvertimePay', label: 'Überstunden', required: false, type: 'number' },
-  { key: 'JobFamily', label: 'Job Family', required: false, type: 'text' },
-  { key: 'JobLevel', label: 'Job Level', required: false, type: 'text' },
+  { key: 'EmployeeID', labelKey: 'step0.fields.employeeId', required: true, type: 'text' },
+  { key: 'Gender', labelKey: 'step0.fields.gender', required: true, type: 'enum', enumValues: ['male', 'female', 'diverse', 'm', 'f', 'd', 'männlich', 'weiblich', 'divers'] },
+  { key: 'Position', labelKey: 'step0.fields.position', required: true, type: 'text' },
+  { key: 'OrganizationUnit', labelKey: 'step0.fields.orgUnit', required: true, type: 'text' },
+  { key: 'Manager', labelKey: 'step0.fields.manager', required: true, type: 'text' },
+  { key: 'BaseSalary', labelKey: 'step0.fields.baseSalary', required: true, type: 'number' },
+  { key: 'Allowances', labelKey: 'step0.fields.allowances', required: false, type: 'number' },
+  { key: 'Bonuses', labelKey: 'step0.fields.bonuses', required: false, type: 'number' },
+  { key: 'OvertimePay', labelKey: 'step0.fields.overtime', required: false, type: 'number' },
+  { key: 'JobFamily', labelKey: 'step0.fields.jobFamily', required: false, type: 'text' },
+  { key: 'JobLevel', labelKey: 'step0.fields.jobLevel', required: false, type: 'text' },
 ];
 
 // CSV Template content
@@ -45,6 +47,8 @@ const generateCsvTemplate = (): string => {
 };
 
 export default function Step0Upload() {
+  const { t } = useTranslation('wizard');
+  const { formatCurrency } = useFormatting();
   const { employees, setEmployees } = useWizard();
   const [uploadStatus, setUploadStatus] = useState<'idle' | 'uploading' | 'success' | 'error'>('idle');
   const [validationResults, setValidationResults] = useState<RowValidation[]>([]);
@@ -69,7 +73,7 @@ export default function Step0Upload() {
       
       // Validate EmployeeID
       if (!emp.id || emp.id.trim() === '') {
-        fields.push({ field: 'EmployeeID', status: 'error', message: 'ID ist erforderlich' });
+        fields.push({ field: 'EmployeeID', status: 'error', message: t('step0.validation.idRequired') });
       } else {
         fields.push({ field: 'EmployeeID', status: 'valid' });
       }
@@ -77,50 +81,50 @@ export default function Step0Upload() {
       // Validate Gender
       const validGenders = ['male', 'female', 'diverse'];
       if (!emp.gender || !validGenders.includes(emp.gender)) {
-        fields.push({ field: 'Gender', status: 'error', message: 'Ungültiges Geschlecht' });
+        fields.push({ field: 'Gender', status: 'error', message: t('step0.validation.invalidGender') });
       } else {
         fields.push({ field: 'Gender', status: 'valid' });
       }
 
       // Validate Position
       if (!emp.position || emp.position.trim() === '') {
-        fields.push({ field: 'Position', status: 'error', message: 'Position ist erforderlich' });
+        fields.push({ field: 'Position', status: 'error', message: t('step0.validation.positionRequired') });
       } else {
         fields.push({ field: 'Position', status: 'valid' });
       }
 
       // Validate OrganizationUnit
       if (!emp.organizationUnit || emp.organizationUnit.trim() === '') {
-        fields.push({ field: 'OrganizationUnit', status: 'error', message: 'Organisationseinheit ist erforderlich' });
+        fields.push({ field: 'OrganizationUnit', status: 'error', message: t('step0.validation.orgUnitRequired') });
       } else {
         fields.push({ field: 'OrganizationUnit', status: 'valid' });
       }
 
       // Validate Manager
       if (!emp.manager || emp.manager.trim() === '') {
-        fields.push({ field: 'Manager', status: 'error', message: 'Vorgesetzter ist erforderlich' });
+        fields.push({ field: 'Manager', status: 'error', message: t('step0.validation.managerRequired') });
       } else {
         fields.push({ field: 'Manager', status: 'valid' });
       }
 
       // Validate BaseSalary
       if (!emp.baseSalary || emp.baseSalary <= 0) {
-        fields.push({ field: 'BaseSalary', status: 'error', message: 'Grundgehalt muss > 0 sein' });
+        fields.push({ field: 'BaseSalary', status: 'error', message: t('step0.validation.salaryPositive') });
       } else if (emp.baseSalary < 20000) {
-        fields.push({ field: 'BaseSalary', status: 'warning', message: 'Gehalt scheint niedrig' });
+        fields.push({ field: 'BaseSalary', status: 'warning', message: t('step0.validation.salaryLow') });
       } else {
         fields.push({ field: 'BaseSalary', status: 'valid' });
       }
 
       // Validate optional fields with warnings
       if (!emp.jobFamily) {
-        fields.push({ field: 'JobFamily', status: 'warning', message: 'Keine Job Family zugewiesen' });
+        fields.push({ field: 'JobFamily', status: 'warning', message: t('step0.validation.noJobFamily') });
       } else {
         fields.push({ field: 'JobFamily', status: 'valid' });
       }
 
       if (!emp.jobLevel) {
-        fields.push({ field: 'JobLevel', status: 'warning', message: 'Kein Job Level zugewiesen' });
+        fields.push({ field: 'JobLevel', status: 'warning', message: t('step0.validation.noJobLevel') });
       } else {
         fields.push({ field: 'JobLevel', status: 'valid' });
       }
@@ -216,10 +220,6 @@ export default function Step0Upload() {
     setShowValidation(true);
   };
 
-  const formatCurrency = (value: number) => {
-    return new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(value);
-  };
-
   const getValidationSummary = () => {
     const valid = validationResults.filter(r => r.overallStatus === 'valid').length;
     const warnings = validationResults.filter(r => r.overallStatus === 'warning').length;
@@ -245,14 +245,14 @@ export default function Step0Upload() {
         <div className="flex items-center justify-between">
           <div>
             <h2 className="text-2xl font-semibold text-foreground">
-              Datenvalidierung
+              {t('step0.validation.title')}
             </h2>
             <p className="mt-1 text-muted-foreground">
-              Überprüfung der hochgeladenen Mitarbeiterdaten
+              {t('step0.validation.subtitle')}
             </p>
           </div>
           <Button variant="outline" onClick={() => setShowValidation(false)}>
-            Zurück zum Upload
+            {t('step0.validation.backToUpload')}
           </Button>
         </div>
 
@@ -266,7 +266,7 @@ export default function Step0Upload() {
                 </div>
                 <div>
                   <p className="text-2xl font-bold">{summary.total}</p>
-                  <p className="text-xs text-muted-foreground">Datensätze</p>
+                  <p className="text-xs text-muted-foreground">{t('step0.validation.records')}</p>
                 </div>
               </div>
             </CardContent>
@@ -279,7 +279,7 @@ export default function Step0Upload() {
                 </div>
                 <div>
                   <p className="text-2xl font-bold text-success">{summary.valid}</p>
-                  <p className="text-xs text-muted-foreground">Valide</p>
+                  <p className="text-xs text-muted-foreground">{t('step0.validation.valid')}</p>
                 </div>
               </div>
             </CardContent>
@@ -292,7 +292,7 @@ export default function Step0Upload() {
                 </div>
                 <div>
                   <p className="text-2xl font-bold text-warning">{summary.warnings}</p>
-                  <p className="text-xs text-muted-foreground">Warnungen</p>
+                  <p className="text-xs text-muted-foreground">{t('step0.validation.warnings')}</p>
                 </div>
               </div>
             </CardContent>
@@ -305,7 +305,7 @@ export default function Step0Upload() {
                 </div>
                 <div>
                   <p className="text-2xl font-bold text-danger">{summary.errors}</p>
-                  <p className="text-xs text-muted-foreground">Fehler</p>
+                  <p className="text-xs text-muted-foreground">{t('step0.validation.errors')}</p>
                 </div>
               </div>
             </CardContent>
@@ -314,8 +314,8 @@ export default function Step0Upload() {
 
         {/* Overall Status */}
         <Card className={`card-shadow ${
-          overallStatus === 'green' ? 'border-success/30 bg-success/5' : 
-          overallStatus === 'yellow' ? 'border-warning/30 bg-warning/5' : 
+          overallStatus === 'green' ? 'border-success/30 bg-success/5' :
+          overallStatus === 'yellow' ? 'border-warning/30 bg-warning/5' :
           'border-danger/30 bg-danger/5'
         }`}>
           <CardContent className="py-4">
@@ -329,18 +329,18 @@ export default function Step0Upload() {
               )}
               <div>
                 <p className="font-medium">
-                  {overallStatus === 'green' 
-                    ? 'Alle Daten sind valide' 
-                    : overallStatus === 'yellow' 
-                    ? 'Daten enthalten Warnungen - können fortgesetzt werden'
-                    : 'Daten enthalten Fehler - bitte korrigieren'}
+                  {overallStatus === 'green'
+                    ? t('step0.validation.allValid')
+                    : overallStatus === 'yellow'
+                    ? t('step0.validation.hasWarnings')
+                    : t('step0.validation.hasErrors')}
                 </p>
                 <p className="text-sm text-muted-foreground">
-                  {overallStatus === 'green' 
-                    ? 'Sie können mit dem nächsten Schritt fortfahren.'
+                  {overallStatus === 'green'
+                    ? t('step0.validation.allValidDesc')
                     : overallStatus === 'yellow'
-                    ? 'Optionale Felder fehlen teilweise. Sie können trotzdem fortfahren.'
-                    : 'Bitte korrigieren Sie die Fehler vor dem Fortfahren.'}
+                    ? t('step0.validation.hasWarningsDesc')
+                    : t('step0.validation.hasErrorsDesc')}
                 </p>
               </div>
             </div>
@@ -350,9 +350,9 @@ export default function Step0Upload() {
         {/* Detailed Validation Results */}
         <Card className="card-shadow">
           <CardHeader>
-            <CardTitle>Detaillierte Validierungsergebnisse</CardTitle>
+            <CardTitle>{t('step0.validation.detailedResults')}</CardTitle>
             <CardDescription>
-              Übersicht aller geprüften Datensätze mit Feld-Status
+              {t('step0.validation.detailedResultsDesc')}
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -361,14 +361,14 @@ export default function Step0Upload() {
                 <TableHeader>
                   <TableRow>
                     <TableHead className="sticky top-0 bg-card w-12">Status</TableHead>
-                    <TableHead className="sticky top-0 bg-card">Mitarbeiter-ID</TableHead>
-                    <TableHead className="sticky top-0 bg-card">Geschlecht</TableHead>
-                    <TableHead className="sticky top-0 bg-card">Position</TableHead>
-                    <TableHead className="sticky top-0 bg-card">Org.-Einheit</TableHead>
-                    <TableHead className="sticky top-0 bg-card">Manager</TableHead>
-                    <TableHead className="sticky top-0 bg-card">Gehalt</TableHead>
-                    <TableHead className="sticky top-0 bg-card">Job Family</TableHead>
-                    <TableHead className="sticky top-0 bg-card">Level</TableHead>
+                    <TableHead className="sticky top-0 bg-card">{t('step0.fields.employeeId')}</TableHead>
+                    <TableHead className="sticky top-0 bg-card">{t('step0.fields.gender')}</TableHead>
+                    <TableHead className="sticky top-0 bg-card">{t('step0.fields.position')}</TableHead>
+                    <TableHead className="sticky top-0 bg-card">{t('step0.fields.orgUnitShort')}</TableHead>
+                    <TableHead className="sticky top-0 bg-card">{t('step0.fields.manager')}</TableHead>
+                    <TableHead className="sticky top-0 bg-card">{t('step0.fields.salaryShort')}</TableHead>
+                    <TableHead className="sticky top-0 bg-card">{t('step0.fields.jobFamily')}</TableHead>
+                    <TableHead className="sticky top-0 bg-card">{t('step0.fields.jobLevel')}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -442,10 +442,10 @@ export default function Step0Upload() {
     <div className="space-y-6">
       <div>
         <h2 className="text-2xl font-semibold text-foreground">
-          Schritt 0: Mitarbeiter- & Gehaltsdaten hochladen
+          {t('step0.title')}
         </h2>
         <p className="mt-1 text-muted-foreground">
-          Laden Sie Ihre Daten hoch und validieren Sie diese vor dem nächsten Schritt.
+          {t('step0.subtitle')}
         </p>
       </div>
 
@@ -458,15 +458,15 @@ export default function Step0Upload() {
                 <FileText className="h-5 w-5 text-primary" />
               </div>
               <div>
-                <p className="font-medium">CSV-Vorlage herunterladen</p>
+                <p className="font-medium">{t('step0.downloadTemplate')}</p>
                 <p className="text-sm text-muted-foreground">
-                  Nutzen Sie unsere Vorlage mit allen erforderlichen Feldern
+                  {t('step0.templateDesc')}
                 </p>
               </div>
             </div>
             <Button onClick={handleDownloadTemplate} variant="outline" className="gap-2">
               <Download className="h-4 w-4" />
-              Vorlage herunterladen
+              {t('step0.downloadButton')}
             </Button>
           </div>
         </CardContent>
@@ -477,37 +477,37 @@ export default function Step0Upload() {
         <CardHeader className="pb-3">
           <CardTitle className="text-base flex items-center gap-2">
             <Info className="h-4 w-4" />
-            Erforderliche und optionale Felder
+            {t('step0.requiredFields')}
           </CardTitle>
         </CardHeader>
         <CardContent>
           <div className="grid gap-4 md:grid-cols-2">
             <div>
               <p className="text-sm font-medium text-foreground mb-2 flex items-center gap-2">
-                <Badge variant="secondary" className="bg-danger/10 text-danger">Pflicht</Badge>
-                Erforderliche Felder
+                <Badge variant="secondary" className="bg-danger/10 text-danger">{t('step0.required')}</Badge>
+                {t('step0.requiredFieldsLabel')}
               </p>
               <ul className="space-y-1">
                 {fieldDefinitions.filter(f => f.required).map(field => (
                   <li key={field.key} className="text-sm text-muted-foreground flex items-center gap-2">
                     <Check className="h-3 w-3 text-success" />
-                    {field.label}
-                    {field.key === 'OrganizationUnit' && <Badge variant="outline" className="text-xs ml-1"><Building2 className="h-3 w-3 mr-1" />Neu</Badge>}
-                    {field.key === 'Manager' && <Badge variant="outline" className="text-xs ml-1"><Users className="h-3 w-3 mr-1" />Neu</Badge>}
+                    {t(field.labelKey)}
+                    {field.key === 'OrganizationUnit' && <Badge variant="outline" className="text-xs ml-1"><Building2 className="h-3 w-3 mr-1" />{t('step0.new')}</Badge>}
+                    {field.key === 'Manager' && <Badge variant="outline" className="text-xs ml-1"><Users className="h-3 w-3 mr-1" />{t('step0.new')}</Badge>}
                   </li>
                 ))}
               </ul>
             </div>
             <div>
               <p className="text-sm font-medium text-foreground mb-2 flex items-center gap-2">
-                <Badge variant="outline">Optional</Badge>
-                Optionale Felder
+                <Badge variant="outline">{t('common:optional')}</Badge>
+                {t('step0.optionalFieldsLabel')}
               </p>
               <ul className="space-y-1">
                 {fieldDefinitions.filter(f => !f.required).map(field => (
                   <li key={field.key} className="text-sm text-muted-foreground flex items-center gap-2">
                     <span className="h-3 w-3 rounded-full border border-muted-foreground/30" />
-                    {field.label}
+                    {t(field.labelKey)}
                   </li>
                 ))}
               </ul>
@@ -522,10 +522,10 @@ export default function Step0Upload() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Upload className="h-5 w-5 text-primary" />
-              Datei hochladen
+              {t('step0.uploadTitle')}
             </CardTitle>
             <CardDescription>
-              Laden Sie Ihre CSV-Datei mit Mitarbeiterdaten hoch
+              {t('step0.uploadDesc')}
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -535,10 +535,10 @@ export default function Step0Upload() {
             >
               <FileText className="h-12 w-12 text-muted-foreground mb-4" />
               <p className="text-sm font-medium text-foreground">
-                Klicken Sie hier oder ziehen Sie eine Datei
+                {t('step0.clickOrDrag')}
               </p>
               <p className="text-xs text-muted-foreground mt-1">
-                CSV (max. 10MB)
+                {t('step0.csvMax')}
               </p>
               <input
                 id="csv-upload"
@@ -552,7 +552,7 @@ export default function Step0Upload() {
             {uploadStatus === 'uploading' && (
               <div className="mt-4 flex items-center gap-2 text-sm text-muted-foreground">
                 <div className="h-4 w-4 animate-spin rounded-full border-2 border-primary border-t-transparent" />
-                Datei wird hochgeladen...
+                {t('step0.uploading')}
               </div>
             )}
 
@@ -560,11 +560,11 @@ export default function Step0Upload() {
               <div className="mt-4 space-y-3">
                 <div className="flex items-center gap-2 text-sm text-success">
                   <CheckCircle className="h-4 w-4" />
-                  Datei erfolgreich hochgeladen - {employees.length} Mitarbeiter gefunden
+                  {t('step0.uploadSuccess', { count: employees.length })}
                 </div>
                 <Button onClick={handleValidate} className="w-full gap-2">
                   <ArrowRight className="h-4 w-4" />
-                  Daten validieren
+                  {t('step0.validate')}
                 </Button>
               </div>
             )}
@@ -574,11 +574,11 @@ export default function Step0Upload() {
         {/* Right Column - Data Preview */}
         <Card className="card-shadow">
           <CardHeader>
-            <CardTitle>Datenvorschau</CardTitle>
+            <CardTitle>{t('step0.preview')}</CardTitle>
             <CardDescription>
               {employees.length > 0
-                ? `${employees.length} Mitarbeiter gefunden`
-                : 'Laden Sie eine Datei hoch, um die Vorschau zu sehen'}
+                ? t('step0.previewFound', { count: employees.length })
+                : t('step0.previewEmpty')}
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -588,11 +588,11 @@ export default function Step0Upload() {
                   <TableHeader>
                     <TableRow>
                       <TableHead className="sticky top-0 bg-card">ID</TableHead>
-                      <TableHead className="sticky top-0 bg-card">Geschl.</TableHead>
-                      <TableHead className="sticky top-0 bg-card">Position</TableHead>
-                      <TableHead className="sticky top-0 bg-card">Org.-Einheit</TableHead>
-                      <TableHead className="sticky top-0 bg-card">Manager</TableHead>
-                      <TableHead className="sticky top-0 bg-card text-right">Gesamt</TableHead>
+                      <TableHead className="sticky top-0 bg-card">{t('step0.fields.gender')}</TableHead>
+                      <TableHead className="sticky top-0 bg-card">{t('step0.fields.position')}</TableHead>
+                      <TableHead className="sticky top-0 bg-card">{t('step0.fields.orgUnitShort')}</TableHead>
+                      <TableHead className="sticky top-0 bg-card">{t('step0.fields.manager')}</TableHead>
+                      <TableHead className="sticky top-0 bg-card text-right">{t('common:compensation.total')}</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -602,7 +602,7 @@ export default function Step0Upload() {
                         className={index % 2 === 1 ? 'bg-table-row-alt' : ''}
                       >
                         <TableCell className="font-mono text-sm">{emp.id}</TableCell>
-                        <TableCell className="capitalize">{emp.gender === 'female' ? 'W' : emp.gender === 'male' ? 'M' : 'D'}</TableCell>
+                        <TableCell className="capitalize">{emp.gender === 'female' ? t('common:gender.femaleShort') : emp.gender === 'male' ? t('common:gender.maleShort') : t('common:gender.diverseShort')}</TableCell>
                         <TableCell className="max-w-[120px] truncate">{emp.position}</TableCell>
                         <TableCell className="max-w-[120px] truncate">{emp.organizationUnit || '-'}</TableCell>
                         <TableCell className="max-w-[100px] truncate">{emp.manager || '-'}</TableCell>
@@ -616,7 +616,7 @@ export default function Step0Upload() {
               </div>
             ) : (
               <div className="flex h-48 items-center justify-center text-muted-foreground">
-                Keine Daten verfügbar
+                {t('step0.noDataAvailable')}
               </div>
             )}
           </CardContent>

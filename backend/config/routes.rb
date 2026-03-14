@@ -53,4 +53,8 @@ Rails.application.routes.draw do
       resources :csv_imports, only: [:index, :show, :create]
     end
   end
+
+  # Catch-all: serve frontend SPA for any non-API route
+  get "*path", to: "frontend#index", constraints: ->(req) { !req.path.start_with?("/api", "/rails", "/frontend") }
+  root "frontend#index"
 end

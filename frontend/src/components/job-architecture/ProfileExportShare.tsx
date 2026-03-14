@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useFormatting } from '@/hooks/useFormatting';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -38,42 +40,44 @@ export function ProfileExportShare({
   jobLevel, 
   description,
   dimensions, 
-  evaluations 
+  evaluations
 }: ProfileExportShareProps) {
+  const { t } = useTranslation('jobArchitecture');
+  const { formatDate } = useFormatting();
   const [isShareOpen, setIsShareOpen] = useState(false);
   const [managerEmail, setManagerEmail] = useState('');
   const [shareMessage, setShareMessage] = useState(
-    `Bitte bewerten Sie die folgenden Kriterien für die Position "${jobFamily} - ${jobLevel}". Die gesetzlich vorgeschriebenen Kriterien müssen zwingend bewertet werden.`
+    t('export.description')
   );
   const [isSending, setIsSending] = useState(false);
 
   const generateTextContent = (): string => {
-    let content = `ANFORDERUNGSPROFIL\n`;
+    let content = `${t('export.exportHeader', { family: jobFamily, level: jobLevel })}\n`;
     content += `==================\n\n`;
-    content += `Position: ${jobFamily} - ${jobLevel}\n`;
+    content += `${jobFamily} - ${jobLevel}\n`;
     if (description) {
-      content += `Beschreibung: ${description}\n`;
+      content += `${description}\n`;
     }
-    content += `Erstellungsdatum: ${new Date().toLocaleDateString('de-DE')}\n\n`;
+    content += `${formatDate(new Date())}\n\n`;
 
     dimensions.forEach(dim => {
       const dimEval = evaluations.find(e => e.dimensionId === dim.id);
       content += `\n${dim.name.toUpperCase()}\n`;
       content += `${'─'.repeat(40)}\n`;
-      content += `Beschreibung: ${dim.description}\n\n`;
+      content += `${dim.description}\n\n`;
 
       dim.subCriteria.forEach(sc => {
         const scEval = dimEval?.subCriteriaEvaluations.find(e => e.subCriterionId === sc.id);
         const value = scEval?.value || 0;
         const level = dim.levels.find(l => l.level === value);
         
-        content += `• ${sc.name} ${sc.isLegal ? '[Gesetzlich]' : '[Optional]'}\n`;
+        content += `• ${sc.name} ${sc.isLegal ? `[${t('common:legal')}]` : `[${t('common:optional')}]`}\n`;
         content += `  ${sc.description}\n`;
         if (value > 0 && level) {
-          content += `  Bewertung: ${value}/5 - ${level.title}\n`;
+          content += `  ${t('export.subCriterion', { name: level.title, value })}\n`;
           content += `  ${level.description}\n`;
         } else {
-          content += `  Bewertung: Nicht bewertet\n`;
+          content += `  ${t('export.incomplete')}\n`;
         }
         content += `\n`;
       });
@@ -81,13 +85,13 @@ export function ProfileExportShare({
 
     // Summary
     const totalScore = evaluations.reduce((sum, e) => sum + e.averageScore, 0);
-    content += `\nGESAMTBEWERTUNG\n`;
+    content += `\n${t('export.completionStatus')}\n`;
     content += `${'─'.repeat(40)}\n`;
     dimensions.forEach(dim => {
       const dimEval = evaluations.find(e => e.dimensionId === dim.id);
-      content += `${dim.name}: ${dimEval?.averageScore.toFixed(1) || '0'}/5\n`;
+      content += `${t('export.dimension', { name: dim.name, avg: dimEval?.averageScore.toFixed(1) || '0' })}\n`;
     });
-    content += `\nDurchschnitt: ${(totalScore / 4).toFixed(1)}/5\n`;
+    content += `\n${(totalScore / 4).toFixed(1)}/5\n`;
 
     return content;
   };
@@ -98,15 +102,15 @@ export function ProfileExportShare({
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `Anforderungsprofil_${jobFamily}_${jobLevel}_${new Date().toISOString().split('T')[0]}.txt`;
+    link.download = t('export.downloadFilename', { family: jobFamily, level: jobLevel });
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
     
     toast({
-      title: 'Download gestartet',
-      description: 'Das Anforderungsprofil wurde heruntergeladen.',
+      title: t('export.download'),
+      description: t('export.downloadFilename', { family: jobFamily, level: jobLevel }),
     });
   };
 
@@ -115,16 +119,16 @@ export function ProfileExportShare({
     await navigator.clipboard.writeText(content);
     
     toast({
-      title: 'In Zwischenablage kopiert',
-      description: 'Das Anforderungsprofil wurde in die Zwischenablage kopiert.',
+      title: t('export.copied'),
+      description: t('export.copy'),
     });
   };
 
   const handleSendToManager = async () => {
     if (!managerEmail.trim()) {
       toast({
-        title: 'E-Mail erforderlich',
-        description: 'Bitte geben Sie eine E-Mail-Adresse ein.',
+        title: t('export.emailPlaceholder'),
+        description: t('export.emailPlaceholder'),
         variant: 'destructive',
       });
       return;
@@ -140,8 +144,8 @@ export function ProfileExportShare({
     setManagerEmail('');
     
     toast({
-      title: 'Anfrage gesendet',
-      description: `Eine Bewertungsanfrage wurde an ${managerEmail} gesendet.`,
+      title: t('export.sent'),
+      description: managerEmail,
     });
   };
 
@@ -171,21 +175,21 @@ export function ProfileExportShare({
       <div className="flex gap-2">
         <Button variant="outline" size="sm" onClick={handleDownload}>
           <Download className="mr-2 h-4 w-4" />
-          Herunterladen
+          {t('common:actions.download')}
         </Button>
         <Button variant="outline" size="sm" onClick={handleCopyToClipboard}>
           <Copy className="mr-2 h-4 w-4" />
-          Kopieren
+          {t('export.copy')}
         </Button>
         <Button size="sm" onClick={() => setIsShareOpen(true)}>
           <Mail className="mr-2 h-4 w-4" />
-          An Manager senden
+          {t('export.email')}
         </Button>
       </div>
       
       {completionPercent < 100 && (
         <p className="text-xs text-warning flex items-center gap-1">
-          <span className="font-medium">{completionPercent}%</span> der gesetzlichen Kriterien bewertet
+          <span className="font-medium">{completionPercent}%</span> {t('export.completionStatus')}
         </p>
       )}
 
@@ -195,10 +199,10 @@ export function ProfileExportShare({
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <Mail className="h-5 w-5" />
-              Profil an Manager senden
+              {t('export.email')}
             </DialogTitle>
             <DialogDescription>
-              Senden Sie das Anforderungsprofil an einen Manager zur Bewertung der Unterkriterien
+              {t('export.description')}
             </DialogDescription>
           </DialogHeader>
           
@@ -209,7 +213,7 @@ export function ProfileExportShare({
                   <FileText className="h-10 w-10 text-primary shrink-0" />
                   <div className="flex-1 min-w-0">
                     <p className="font-medium">{jobFamily} - {jobLevel}</p>
-                    <p className="text-sm text-muted-foreground">{description || 'Keine Beschreibung'}</p>
+                    <p className="text-sm text-muted-foreground">{description || t('common:noData')}</p>
                     <div className="flex flex-wrap gap-2 mt-2">
                       {dimensions.map(dim => {
                         const colors = dimensionColors[dim.id];
@@ -228,17 +232,17 @@ export function ProfileExportShare({
             </Card>
 
             <div className="space-y-2">
-              <Label>Manager E-Mail</Label>
+              <Label>{t('export.emailPlaceholder')}</Label>
               <Input
                 type="email"
                 value={managerEmail}
                 onChange={(e) => setManagerEmail(e.target.value)}
-                placeholder="manager@unternehmen.de"
+                placeholder={t('export.emailPlaceholder')}
               />
             </div>
 
             <div className="space-y-2">
-              <Label>Nachricht (optional)</Label>
+              <Label>{t('common:optional')}</Label>
               <Textarea
                 value={shareMessage}
                 onChange={(e) => setShareMessage(e.target.value)}
@@ -248,23 +252,22 @@ export function ProfileExportShare({
 
             <div className="rounded-lg bg-primary/5 border border-primary/20 p-3">
               <p className="text-sm text-muted-foreground">
-                <strong>Was passiert?</strong> Der Manager erhält einen Link zur Bewertung. 
-                Gesetzlich vorgeschriebene Kriterien sind als Pflichtfelder markiert.
+                {t('profiles.infoText')}
               </p>
             </div>
           </div>
           
           <DialogFooter>
             <Button variant="outline" onClick={() => setIsShareOpen(false)}>
-              Abbrechen
+              {t('common:actions.cancel')}
             </Button>
             <Button onClick={handleSendToManager} disabled={isSending}>
               {isSending ? (
-                <>Wird gesendet...</>
+                <>{t('common:loading')}</>
               ) : (
                 <>
                   <Send className="mr-2 h-4 w-4" />
-                  Anfrage senden
+                  {t('export.send')}
                 </>
               )}
             </Button>

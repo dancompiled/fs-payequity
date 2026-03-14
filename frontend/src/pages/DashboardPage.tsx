@@ -1,5 +1,7 @@
 import { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import { useFormatting } from '@/hooks/useFormatting';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -37,6 +39,8 @@ const getStatus = (gpg: number): 'green' | 'yellow' | 'red' => {
 };
 
 export default function DashboardPage() {
+  const { t } = useTranslation(['dashboard', 'common']);
+  const { formatCurrency } = useFormatting();
   const { data: apiGroups, isLoading: groupsLoading } = useComparisonGroups();
   const { data: apiFamilies } = useJobFamilies();
   const { data: apiEmployees } = useEmployees();
@@ -170,32 +174,32 @@ export default function DashboardPage() {
 
   const quickActions = [
     {
-      title: 'Mitarbeiter',
-      description: 'Übersicht aller Mitarbeiter und Profile',
+      title: t('quickActions.employees'),
+      description: t('quickActions.employeesDesc'),
       icon: Users,
       count: employeeCount,
       path: '/employees',
       color: 'text-primary',
     },
     {
-      title: 'Jobarchitektur',
-      description: 'Job Families, Levels und Positionen',
+      title: t('quickActions.jobArchitecture'),
+      description: t('quickActions.jobArchitectureDesc'),
       icon: Building2,
       count: jobFamilies.length,
       path: '/job-architecture',
       color: 'text-secondary',
     },
     {
-      title: 'Reports',
-      description: 'Compliance-Berichte erstellen',
+      title: t('quickActions.reports'),
+      description: t('quickActions.reportsDesc'),
       icon: ClipboardList,
       count: undefined,
       path: '/reports',
       color: 'text-warning',
     },
     {
-      title: 'Daten-Setup',
-      description: 'Wizard zur Dateneinrichtung starten',
+      title: t('quickActions.dataSetup'),
+      description: t('quickActions.dataSetupDesc'),
       icon: Upload,
       path: '/wizard',
       color: 'text-muted-foreground',
@@ -215,9 +219,9 @@ export default function DashboardPage() {
         <div className="mx-auto max-w-7xl space-y-6">
           {/* Page Title */}
           <div>
-            <h1 className="text-3xl font-bold text-foreground">Pay Gap Dashboard</h1>
+            <h1 className="text-3xl font-bold text-foreground">{t('title')}</h1>
             <p className="mt-1 text-muted-foreground">
-              Übersicht und Analyse gemäß Art. 9 & 10 der EU Pay Transparency Directive
+              {t('subtitle')}
             </p>
           </div>
 
@@ -252,14 +256,14 @@ export default function DashboardPage() {
               <div className="flex flex-wrap items-center gap-4">
                 <div className="flex items-center gap-2">
                   <Filter className="h-4 w-4 text-muted-foreground" />
-                  <span className="text-sm font-medium">Filter:</span>
+                  <span className="text-sm font-medium">{t('common:filter.label')}</span>
                 </div>
                 <Select value={selectedFamily} onValueChange={setSelectedFamily}>
                   <SelectTrigger className="w-40">
                     <SelectValue placeholder="Job Family" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="all">Alle Families</SelectItem>
+                    <SelectItem value="all">{t('common:filter.allFamilies')}</SelectItem>
                     {availableFamilies.map((fam) => (
                       <SelectItem key={fam} value={fam}>
                         {fam}
@@ -272,7 +276,7 @@ export default function DashboardPage() {
                     <SelectValue placeholder="Level" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="all">Alle Levels</SelectItem>
+                    <SelectItem value="all">{t('common:filter.allLevels')}</SelectItem>
                     <SelectItem value="junior">Junior</SelectItem>
                     <SelectItem value="mid">Mid-Level</SelectItem>
                     <SelectItem value="senior">Senior</SelectItem>
@@ -300,7 +304,7 @@ export default function DashboardPage() {
                       setSelectedLevel('all');
                     }}
                   >
-                    Filter zurücksetzen
+                    {t('common:filter.reset')}
                   </Button>
                 )}
               </div>
@@ -312,7 +316,7 @@ export default function DashboardPage() {
             <Card className="card-shadow">
               <CardContent className="flex items-center justify-center py-12">
                 <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
-                <span className="ml-3 text-muted-foreground">Lade Vergleichsgruppen...</span>
+                <span className="ml-3 text-muted-foreground">{t('loading')}</span>
               </CardContent>
             </Card>
           )}
@@ -323,9 +327,9 @@ export default function DashboardPage() {
               <CardContent className="flex flex-col items-center justify-center py-12 space-y-4">
                 <AlertTriangle className="h-12 w-12 text-warning" />
                 <div className="text-center">
-                  <h3 className="text-lg font-semibold">Keine Vergleichsgruppen vorhanden</h3>
+                  <h3 className="text-lg font-semibold">{t('empty.title')}</h3>
                   <p className="text-muted-foreground mt-1">
-                    Berechnen Sie die Vergleichsgruppen, um den Pay Gap zu analysieren.
+                    {t('empty.description')}
                   </p>
                 </div>
                 <Button
@@ -333,9 +337,9 @@ export default function DashboardPage() {
                   disabled={computeMutation.isPending}
                 >
                   {computeMutation.isPending ? (
-                    <><Loader2 className="mr-2 h-4 w-4 animate-spin" />Berechne...</>
+                    <><Loader2 className="mr-2 h-4 w-4 animate-spin" />{t('empty.computing')}</>
                   ) : (
-                    'Vergleichsgruppen berechnen'
+                    t('empty.compute')
                   )}
                 </Button>
               </CardContent>
@@ -348,10 +352,10 @@ export default function DashboardPage() {
               <CardHeader>
                 <CardTitle className="flex items-center gap-2 text-danger">
                   <AlertTriangle className="h-5 w-5" />
-                  Kritische Abweichungen (&gt;5% GPG)
+                  {t('alerts.title')}
                 </CardTitle>
                 <CardDescription>
-                  Diese Gruppen erfordern gemäß Art. 10 eine Analyse und ggf. Maßnahmen
+                  {t('alerts.description')}
                 </CardDescription>
               </CardHeader>
               <CardContent>
@@ -367,7 +371,7 @@ export default function DashboardPage() {
                           {group.jobFamily} - {group.jobLevel}
                         </p>
                         <p className="text-sm text-muted-foreground">
-                          {group.employees} Mitarbeiter
+                          {t('alerts.employees', { count: group.employees })}
                         </p>
                       </div>
                       <div className="text-right flex items-center gap-2">
@@ -375,7 +379,7 @@ export default function DashboardPage() {
                           <p className="text-xl font-bold text-danger">
                             {group.mean > 0 ? '+' : ''}{group.mean.toFixed(1)}%
                           </p>
-                          <StatusBadge status="red" label="Kritisch" />
+                          <StatusBadge status="red" label={t('common:status.critical')} />
                         </div>
                         <ChevronRight className="h-5 w-5 text-muted-foreground" />
                       </div>
@@ -404,9 +408,9 @@ export default function DashboardPage() {
             <div className="grid gap-6 lg:grid-cols-2">
               <Card className="card-shadow">
                 <CardHeader>
-                  <CardTitle>Gender Pay Gap nach Vergleichsgruppe</CardTitle>
+                  <CardTitle>{t('chart.title')}</CardTitle>
                   <CardDescription>
-                    Mean & Median GPG (in %) – Klicken Sie auf einen Balken für Details
+                    {t('chart.description')}
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
@@ -443,12 +447,12 @@ export default function DashboardPage() {
                             borderRadius: '8px',
                           }}
                           formatter={(value: number) => [`${value.toFixed(1)}%`, '']}
-                          labelFormatter={(label) => `${label} – Klicken für Details`}
+                          labelFormatter={(label) => t('chart.clickDetails', { label })}
                         />
                         <Legend />
                         <Bar
                           dataKey="mean"
-                          name="Mean GPG"
+                          name={t('chart.meanGpg')}
                           fill="hsl(211, 100%, 50%)"
                           radius={[4, 4, 0, 0]}
                           className="cursor-pointer"
@@ -462,7 +466,7 @@ export default function DashboardPage() {
                         </Bar>
                         <Bar
                           dataKey="median"
-                          name="Median GPG"
+                          name={t('chart.medianGpg')}
                           fill="hsl(134, 61%, 41%)"
                           radius={[4, 4, 0, 0]}
                           className="cursor-pointer"
@@ -482,9 +486,9 @@ export default function DashboardPage() {
 
               <Card className="card-shadow">
                 <CardHeader>
-                  <CardTitle>Übersicht nach Status</CardTitle>
+                  <CardTitle>{t('statusOverview.title')}</CardTitle>
                   <CardDescription>
-                    Verteilung der Vergleichsgruppen – Klicken für Details
+                    {t('statusOverview.description')}
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
@@ -496,7 +500,7 @@ export default function DashboardPage() {
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-3">
                           <div className="h-4 w-4 rounded-full bg-success" />
-                          <span className="font-medium">OK (GPG &lt;3%)</span>
+                          <span className="font-medium">{t('statusOverview.okLabel')}</span>
                         </div>
                         <div className="flex items-center gap-2">
                           <span className="text-2xl font-bold text-success">{statusSummary.ok}</span>
@@ -518,7 +522,7 @@ export default function DashboardPage() {
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-3">
                           <div className="h-4 w-4 rounded-full bg-warning" />
-                          <span className="font-medium">Warnung (3-5%)</span>
+                          <span className="font-medium">{t('statusOverview.warningLabel')}</span>
                         </div>
                         <div className="flex items-center gap-2">
                           <span className="text-2xl font-bold text-warning">{statusSummary.warning}</span>
@@ -540,7 +544,7 @@ export default function DashboardPage() {
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-3">
                           <div className="h-4 w-4 rounded-full bg-danger" />
-                          <span className="font-medium">Kritisch (&gt;5%)</span>
+                          <span className="font-medium">{t('statusOverview.criticalLabel')}</span>
                         </div>
                         <div className="flex items-center gap-2">
                           <span className="text-2xl font-bold text-danger">{statusSummary.critical}</span>
@@ -566,14 +570,14 @@ export default function DashboardPage() {
               <CardHeader>
                 <div className="flex items-center justify-between">
                   <div>
-                    <CardTitle>Detailansicht Vergleichsgruppen</CardTitle>
+                    <CardTitle>{t('table.title')}</CardTitle>
                     <CardDescription>
-                      Klicken Sie auf eine Spaltenüberschrift zum Sortieren, auf eine Zeile für Drilldown
+                      {t('table.description')}
                     </CardDescription>
                   </div>
                   <Button onClick={() => navigate('/reports')}>
                     <FileText className="mr-2 h-4 w-4" />
-                    Report generieren
+                    {t('table.generateReport')}
                   </Button>
                 </div>
               </CardHeader>
@@ -585,13 +589,13 @@ export default function DashboardPage() {
                       <SortableHeader field="employees">
                         <span className="flex items-center gap-1">
                           <Users className="h-4 w-4" />
-                          Mitarbeiter
+                          {t('table.employees')}
                         </span>
                       </SortableHeader>
                       <SortableHeader field="mean">Mean GPG</SortableHeader>
                       <SortableHeader field="median">Median GPG</SortableHeader>
                       <SortableHeader field="status">Status</SortableHeader>
-                      <TableHead className="text-center">Trend</TableHead>
+                      <TableHead className="text-center">{t('table.trend')}</TableHead>
                       <TableHead />
                     </TableRow>
                   </TableHeader>
@@ -599,7 +603,7 @@ export default function DashboardPage() {
                     {sortedData.length === 0 ? (
                       <TableRow>
                         <TableCell colSpan={7} className="text-center py-8 text-muted-foreground">
-                          Keine Daten für die gewählten Filter gefunden
+                          {t('table.noData')}
                         </TableCell>
                       </TableRow>
                     ) : (

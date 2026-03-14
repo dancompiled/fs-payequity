@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import { useFormatting } from '@/hooks/useFormatting';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -19,23 +21,25 @@ import {
   CheckCircle, AlertCircle, Plus, Eye, Loader2, Trash2
 } from 'lucide-react';
 
-const reportSections = [
-  { id: 'summary', label: 'Zusammenfassung', description: 'Executive Summary und Kernaussagen' },
-  { id: 'gpg_analysis', label: 'GPG-Analyse', description: 'Detaillierte Gender Pay Gap Analyse' },
-  { id: 'comparison_groups', label: 'Vergleichsgruppen', description: 'Aufschlüsselung nach Job Families' },
-  { id: 'trends', label: 'Trendanalyse', description: 'Entwicklung über Zeit' },
-  { id: 'actions', label: 'Maßnahmen', description: 'Empfohlene Aktionen' },
-  { id: 'methodology', label: 'Methodik', description: 'Berechnungsgrundlagen' },
-];
-
 export default function ReportsPage() {
   const navigate = useNavigate();
+  const { t } = useTranslation('reports');
+  const { formatDate } = useFormatting();
   const { data: apiReports, isLoading } = useReports();
   const { data: apiFamilies } = useJobFamilies();
   const createMutation = useCreateReport();
   const deleteMutation = useDeleteReport();
 
   const jobFamilies = apiFamilies?.map(f => ({ id: f.id, name: f.name })) || [];
+
+  const reportSections = [
+    { id: 'summary', label: t('sections.summary'), description: t('sections.summaryDesc') },
+    { id: 'gpg_analysis', label: t('sections.gpgAnalysis'), description: t('sections.gpgAnalysisDesc') },
+    { id: 'comparison_groups', label: t('sections.comparisonGroups'), description: t('sections.comparisonGroupsDesc') },
+    { id: 'trends', label: t('sections.trends'), description: t('sections.trendsDesc') },
+    { id: 'actions', label: t('sections.actions'), description: t('sections.actionsDesc') },
+    { id: 'methodology', label: t('sections.methodology'), description: t('sections.methodologyDesc') },
+  ];
 
   const [selectedPeriod, setSelectedPeriod] = useState('2025');
   const [selectedFormat, setSelectedFormat] = useState('pdf');
@@ -48,16 +52,6 @@ export default function ReportsPage() {
         ? prev.filter(s => s !== sectionId)
         : [...prev, sectionId]
     );
-  };
-
-  const formatDate = (dateStr: string) => {
-    return new Date(dateStr).toLocaleDateString('de-DE', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-    });
   };
 
   const handleGenerate = async () => {
@@ -75,21 +69,21 @@ export default function ReportsPage() {
           period: selectedPeriod,
           sections: selectedSections,
         });
-        toast.success('PDF-Report wurde generiert und heruntergeladen');
+        toast.success(t('generate.pdfSuccess'));
       } else {
-        toast.success('Report wurde erstellt');
+        toast.success(t('generate.createSuccess'));
       }
     } catch (err: any) {
-      toast.error(err.message || 'Report konnte nicht erstellt werden');
+      toast.error(err.message || t('generate.createError'));
     }
   };
 
   const handleDelete = async (id: string) => {
     try {
       await deleteMutation.mutateAsync(id);
-      toast.success('Report gelöscht');
+      toast.success(t('history.deleteSuccess'));
     } catch (err: any) {
-      toast.error(err.message || 'Löschen fehlgeschlagen');
+      toast.error(err.message || t('history.deleteError'));
     }
   };
 
@@ -106,9 +100,9 @@ export default function ReportsPage() {
           </Button>
 
           <div>
-            <h1 className="text-3xl font-bold text-foreground">Compliance Reports</h1>
+            <h1 className="text-3xl font-bold text-foreground">{t('title')}</h1>
             <p className="mt-1 text-muted-foreground">
-              Erstellen und verwalten Sie Berichte gemäß EU Pay Transparency Directive
+              {t('subtitle')}
             </p>
           </div>
 
@@ -116,11 +110,11 @@ export default function ReportsPage() {
             <TabsList className="grid w-full max-w-md grid-cols-2">
               <TabsTrigger value="create">
                 <Plus className="mr-2 h-4 w-4" />
-                Neuer Report
+                {t('tabs.create')}
               </TabsTrigger>
               <TabsTrigger value="history">
                 <Clock className="mr-2 h-4 w-4" />
-                Report-Historie
+                {t('tabs.history')}
               </TabsTrigger>
             </TabsList>
 
@@ -129,20 +123,20 @@ export default function ReportsPage() {
                 {/* Report Configuration */}
                 <Card className="card-shadow">
                   <CardHeader>
-                    <CardTitle>Report-Konfiguration</CardTitle>
-                    <CardDescription>Wählen Sie Periode und Format</CardDescription>
+                    <CardTitle>{t('config.title')}</CardTitle>
+                    <CardDescription>{t('config.description')}</CardDescription>
                   </CardHeader>
                   <CardContent className="space-y-6">
                     <div className="space-y-2">
-                      <Label>Berichtszeitraum</Label>
+                      <Label>{t('config.period')}</Label>
                       <Select value={selectedPeriod} onValueChange={setSelectedPeriod}>
                         <SelectTrigger>
-                          <SelectValue placeholder="Periode wählen" />
+                          <SelectValue placeholder={t('config.periodPlaceholder')} />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="2025">Geschäftsjahr 2025</SelectItem>
-                          <SelectItem value="2024">Geschäftsjahr 2024</SelectItem>
-                          <SelectItem value="2023">Geschäftsjahr 2023</SelectItem>
+                          <SelectItem value="2025">{t('config.fiscalYear', { year: '2025' })}</SelectItem>
+                          <SelectItem value="2024">{t('config.fiscalYear', { year: '2024' })}</SelectItem>
+                          <SelectItem value="2023">{t('config.fiscalYear', { year: '2023' })}</SelectItem>
                           <SelectItem value="q4-2024">Q4 2024</SelectItem>
                           <SelectItem value="q3-2024">Q3 2024</SelectItem>
                         </SelectContent>
@@ -150,13 +144,13 @@ export default function ReportsPage() {
                     </div>
 
                     <div className="space-y-2">
-                      <Label>Job Families</Label>
+                      <Label>{t('config.jobFamilies')}</Label>
                       <Select value={selectedFamilies[0]} onValueChange={(v) => setSelectedFamilies([v])}>
                         <SelectTrigger>
-                          <SelectValue placeholder="Families wählen" />
+                          <SelectValue placeholder={t('config.familiesPlaceholder')} />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="all">Alle Job Families</SelectItem>
+                          <SelectItem value="all">{t('config.allFamilies')}</SelectItem>
                           {jobFamilies.map((fam) => (
                             <SelectItem key={fam.id} value={fam.id}>
                               {fam.name}
@@ -167,7 +161,7 @@ export default function ReportsPage() {
                     </div>
 
                     <div className="space-y-2">
-                      <Label>Exportformat</Label>
+                      <Label>{t('config.format')}</Label>
                       <div className="flex gap-4">
                         <Button
                           type="button"
@@ -195,8 +189,8 @@ export default function ReportsPage() {
                 {/* Section Selection */}
                 <Card className="card-shadow">
                   <CardHeader>
-                    <CardTitle>Report-Inhalte</CardTitle>
-                    <CardDescription>Wählen Sie die einzuschließenden Abschnitte</CardDescription>
+                    <CardTitle>{t('sections.title')}</CardTitle>
+                    <CardDescription>{t('sections.description')}</CardDescription>
                   </CardHeader>
                   <CardContent>
                     <div className="space-y-4">
@@ -231,9 +225,9 @@ export default function ReportsPage() {
               {/* Preview & Generate */}
               <Card className="card-shadow">
                 <CardHeader>
-                  <CardTitle>Report generieren</CardTitle>
+                  <CardTitle>{t('generate.title')}</CardTitle>
                   <CardDescription>
-                    {selectedSections.length} Abschnitte ausgewählt für {selectedPeriod}
+                    {t('generate.sectionsSelected', { count: selectedSections.length, period: selectedPeriod })}
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="flex items-center justify-between">
@@ -250,7 +244,7 @@ export default function ReportsPage() {
                   <div className="flex gap-3">
                     <Button variant="outline">
                       <Eye className="mr-2 h-4 w-4" />
-                      Vorschau
+                      {t('generate.preview')}
                     </Button>
                     <Button
                       onClick={handleGenerate}
@@ -261,7 +255,7 @@ export default function ReportsPage() {
                       ) : (
                         <Download className="mr-2 h-4 w-4" />
                       )}
-                      {selectedFormat.toUpperCase()} generieren
+                      {t('generate.generateFormat', { format: selectedFormat.toUpperCase() })}
                     </Button>
                   </div>
                 </CardContent>
@@ -271,29 +265,29 @@ export default function ReportsPage() {
             <TabsContent value="history" className="space-y-6">
               <Card className="card-shadow">
                 <CardHeader>
-                  <CardTitle>Bisherige Reports</CardTitle>
-                  <CardDescription>Alle generierten Compliance-Berichte</CardDescription>
+                  <CardTitle>{t('history.title')}</CardTitle>
+                  <CardDescription>{t('history.description')}</CardDescription>
                 </CardHeader>
                 <CardContent>
                   {isLoading ? (
                     <div className="flex items-center justify-center py-12">
                       <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
-                      <span className="ml-3 text-muted-foreground">Lade Reports...</span>
+                      <span className="ml-3 text-muted-foreground">{t('history.loading')}</span>
                     </div>
                   ) : !apiReports || apiReports.length === 0 ? (
                     <div className="py-12 text-center text-muted-foreground">
-                      Noch keine Reports erstellt
+                      {t('history.empty')}
                     </div>
                   ) : (
                     <Table>
                       <TableHeader>
                         <TableRow>
-                          <TableHead>Report</TableHead>
-                          <TableHead>Periode</TableHead>
-                          <TableHead>Erstellt am</TableHead>
-                          <TableHead>Erstellt von</TableHead>
-                          <TableHead className="text-center">Status</TableHead>
-                          <TableHead className="text-center">Format</TableHead>
+                          <TableHead>{t('history.table.report')}</TableHead>
+                          <TableHead>{t('history.table.period')}</TableHead>
+                          <TableHead>{t('history.table.createdAt')}</TableHead>
+                          <TableHead>{t('history.table.createdBy')}</TableHead>
+                          <TableHead className="text-center">{t('history.table.status')}</TableHead>
+                          <TableHead className="text-center">{t('history.table.format')}</TableHead>
                           <TableHead />
                         </TableRow>
                       </TableHeader>
@@ -308,7 +302,7 @@ export default function ReportsPage() {
                             <TableCell className="text-muted-foreground">
                               <div className="flex items-center gap-1">
                                 <Calendar className="h-3 w-3" />
-                                {formatDate(report.created_at)}
+                                {formatDate(report.created_at, 'datetime')}
                               </div>
                             </TableCell>
                             <TableCell className="text-muted-foreground">
@@ -318,7 +312,7 @@ export default function ReportsPage() {
                               {report.status === 'final' || report.status === 'generated' ? (
                                 <Badge className="bg-success text-success-foreground">
                                   <CheckCircle className="mr-1 h-3 w-3" />
-                                  Final
+                                  {t('history.statusFinal')}
                                 </Badge>
                               ) : (
                                 <Badge variant="outline">

@@ -1,0 +1,71 @@
+{
+  "title": "Job Architecture",
+  "subtitle": "Manage job families, levels and requirements profiles",
+  "tabs": {
+    "families": "Job Families & Levels",
+    "criteria": "Criteria Dimensions",
+    "profiles": "Requirements Profiles"
+  },
+  "families": {
+    "title": "Job Families",
+    "count": "{{count}} families",
+    "addFamily": "New Job Family",
+    "addFamilyDesc": "Create a new job family",
+    "familyName": "Name",
+    "familyNamePlaceholder": "e.g. Engineering",
+    "familyDescription": "Description",
+    "familyDescPlaceholder": "Description of the job family...",
+    "noFamilies": "No job families available",
+    "noFamiliesHint": "Create your first job family",
+    "levels": "Levels",
+    "noLevels": "No levels available",
+    "addLevel": "Add Level",
+    "levelName": "Level Name",
+    "levelPlaceholder": "e.g. Junior, Senior",
+    "positions": "Positions",
+    "positionsCount": "{{count}} employees",
+    "editFamily": "Edit family",
+    "deleteConfirm": "Do you really want to delete this job family?",
+    "salaryRange": "Salary Range",
+    "avgSalary": "Avg. Salary",
+    "employeeCount": "Employees"
+  },
+  "criteria": {
+    "title": "Criteria Dimensions",
+    "description": "Four dimensions per EU Pay Transparency Directive",
+    "editLevels": "Edit levels",
+    "editLevelsDesc": "Customise the rating levels",
+    "subCriteria": "Sub-criteria",
+    "subCriteriaCount": "{{count}} criteria",
+    "noSubCriteria": "No sub-criteria defined",
+    "editSubCriteria": "Edit sub-criteria"
+  },
+  "profiles": {
+    "title": "Requirements Profiles",
+    "description": "Rating profiles for all job levels",
+    "noProfile": "No requirements profile defined",
+    "noProfileHint": "No profile has been created for this position yet.",
+    "requirementsProfile": "Requirements Profile",
+    "infoText": "The criteria are based on the EU Pay Transparency Directive and cover the four legally required dimensions: skills, effort, responsibility and working conditions.",
+    "level": "Level {{level}}"
+  },
+  "export": {
+    "title": "Export & Share",
+    "description": "Export profile or share with managers",
+    "download": "Download as text file",
+    "copy": "Copy to clipboard",
+    "copied": "Copied to clipboard!",
+    "email": "Send via email to managers",
+    "emailPlaceholder": "Manager email address",
+    "send": "Send",
+    "sent": "Email sent!",
+    "completionStatus": "Completeness",
+    "evaluated": "{{count}} of {{total}} sub-criteria evaluated",
+    "complete": "Fully evaluated",
+    "incomplete": "Evaluation incomplete",
+    "downloadFilename": "Requirements_Profile_{{family}}_{{level}}.txt",
+    "exportHeader": "Requirements Profile: {{family}} - {{level}}",
+    "dimension": "Dimension: {{name}} (Avg. {{avg}})",
+    "subCriterion": "  - {{name}}: {{value}}/5"
+  }
+}

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Input } from '@/components/ui/input';
@@ -8,6 +9,7 @@ import { Brain, Dumbbell, Shield, Factory, Info } from 'lucide-react';
 import { defaultCriteriaDimensions, CriteriaDimension, dimensionColors } from '@/types/criteria';
 
 export default function Step4CriterionScales() {
+  const { t } = useTranslation('wizard');
   const [dimensions, setDimensions] = useState<CriteriaDimension[]>(defaultCriteriaDimensions);
   const [activeTab, setActiveTab] = useState<string>('skills');
 
@@ -63,11 +65,10 @@ export default function Step4CriterionScales() {
     <div className="space-y-6">
       <div>
         <h2 className="text-2xl font-semibold text-foreground">
-          Schritt 2: Bewertungsskalen definieren
+          {t('step2.title')}
         </h2>
         <p className="mt-1 text-muted-foreground">
-          Definieren Sie die 5-stufige Bewertungsskala für jede der vier gesetzlichen Dimensionen.
-          Diese Skalen werden später zur Bewertung von Unterkriterien und Positionen verwendet.
+          {t('step2.subtitle')}
         </p>
       </div>
 
@@ -75,11 +76,9 @@ export default function Step4CriterionScales() {
         <div className="flex gap-3">
           <Info className="h-5 w-5 text-blue-600 shrink-0 mt-0.5" />
           <div className="text-sm text-blue-800">
-            <p className="font-medium mb-1">Hinweis zu den Bewertungsskalen</p>
+            <p className="font-medium mb-1">{t('step2.scaleNote')}</p>
             <p>
-              Die vier Dimensionen (Kompetenzen, Belastung, Verantwortung, Arbeitsbedingungen) sind 
-              gemäß EU-Richtlinie vorgegeben. Sie können jedoch die Titel und Beschreibungen der 
-              einzelnen Stufen an Ihre Unternehmenssprache anpassen.
+              {t('step2.scaleNoteDesc')}
             </p>
           </div>
         </div>
@@ -113,7 +112,7 @@ export default function Step4CriterionScales() {
                         {dimension.name}
                       </CardTitle>
                       <CardDescription className="mt-1">
-                        Passen Sie die Definition und Stufenbeschreibungen an
+                        {t('step2.customizeDesc')}
                       </CardDescription>
                     </div>
                   </div>
@@ -121,7 +120,7 @@ export default function Step4CriterionScales() {
                 <CardContent className="space-y-6">
                   {/* Dimension Definition */}
                   <div className="space-y-2">
-                    <label className="text-sm font-medium">Definition der Dimension</label>
+                    <label className="text-sm font-medium">{t('step2.definitionLabel')}</label>
                     <Textarea
                       value={dimension.description}
                       onChange={(e) => handleDimensionDescriptionChange(dimension.id, e.target.value)}
@@ -132,13 +131,13 @@ export default function Step4CriterionScales() {
 
                   {/* Level Scale */}
                   <div className="space-y-4">
-                    <label className="text-sm font-medium">Bewertungsstufen (1-5)</label>
+                    <label className="text-sm font-medium">{t('step2.levelScale')}</label>
                     <Table>
                       <TableHeader>
                         <TableRow>
-                          <TableHead className="w-20">Stufe</TableHead>
-                          <TableHead className="w-1/4">Titel</TableHead>
-                          <TableHead>Beschreibung</TableHead>
+                          <TableHead className="w-20">{t('step2.levelHeader')}</TableHead>
+                          <TableHead className="w-1/4">{t('step2.titleHeader')}</TableHead>
+                          <TableHead>{t('step2.descriptionHeader')}</TableHead>
                         </TableRow>
                       </TableHeader>
                       <TableBody>

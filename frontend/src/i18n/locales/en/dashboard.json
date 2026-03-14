@@ -1,0 +1,101 @@
+{
+  "title": "Pay Gap Dashboard",
+  "subtitle": "Overview and analysis per Art. 9 & 10 of the EU Pay Transparency Directive",
+  "step6": {
+    "title": "Step 6: Pay Gap Dashboard (Art. 9 & 10)",
+    "subtitle": "Analysis and visualization of the Gender Pay Gap by comparison groups"
+  },
+  "quickActions": {
+    "employees": "Employees",
+    "employeesDesc": "Overview of all employees and profiles",
+    "jobArchitecture": "Job Architecture",
+    "jobArchitectureDesc": "Job Families, Levels and Positions",
+    "reports": "Reports",
+    "reportsDesc": "Generate compliance reports",
+    "dataSetup": "Data Setup",
+    "dataSetupDesc": "Start the data setup wizard"
+  },
+  "filters": {
+    "jobFamily": "Job Family",
+    "level": "Level",
+    "junior": "Junior",
+    "midLevel": "Mid-Level",
+    "senior": "Senior",
+    "lead": "Lead",
+    "manager": "Manager",
+    "specialist": "Specialist",
+    "leadManager": "Lead/Manager"
+  },
+  "loading": "Loading comparison groups...",
+  "empty": {
+    "title": "No comparison groups available",
+    "description": "Compute comparison groups to analyse the pay gap.",
+    "computing": "Computing...",
+    "compute": "Compute comparison groups"
+  },
+  "alerts": {
+    "title": "Critical deviations (>5% GPG)",
+    "description": "These groups require analysis and possible action per Art. 10",
+    "employees": "{{count}} employees"
+  },
+  "chart": {
+    "title": "Gender Pay Gap by Comparison Group",
+    "description": "Mean & Median GPG (%) – Click a bar for details",
+    "clickDetails": "{{label}} – Click for details",
+    "meanGpg": "Mean GPG",
+    "medianGpg": "Median GPG"
+  },
+  "statusOverview": {
+    "title": "Overview by Status",
+    "description": "Distribution of comparison groups – Click for details",
+    "okLabel": "OK (GPG <3%)",
+    "warningLabel": "Warning (3-5%)",
+    "criticalLabel": "Critical (>5%)"
+  },
+  "table": {
+    "title": "Comparison Group Details",
+    "description": "Click a column header to sort, click a row to drill down",
+    "generateReport": "Generate report",
+    "jobFamilyLevel": "Job Family / Level",
+    "employees": "Employees",
+    "trend": "Trend",
+    "noData": "No data found for the selected filters",
+    "status": "Status"
+  },
+  "actions": {
+    "noCritical": "No critical deviations",
+    "noCriticalDesc": "All comparison groups are below the 5% threshold. Continue regular monitoring.",
+    "title": "Recommended Actions",
+    "description": "Actions per Art. 10 of the EU Pay Transparency Directive for groups with GPG >5%",
+    "exportPdf": "Export action plan as PDF",
+    "priority": "Priority: {{level}}",
+    "priorityHigh": "High",
+    "priorityMedium": "Medium",
+    "priorityLow": "Low",
+    "rootCause": {
+      "title": "Conduct root cause analysis",
+      "description": "Analyse the compensation structures of the {{count}} employees in {{family}} - {{level}}. Identify factors such as tenure, qualifications and performance reviews.",
+      "timeframe": "2-4 weeks"
+    },
+    "jointAssessment": {
+      "title": "Joint pay assessment (Art. 10)",
+      "description": "Conduct a joint pay assessment with employee representatives to identify or rule out objective reasons for the deviation.",
+      "timeframe": "4-6 weeks"
+    },
+    "salaryAdjustment": {
+      "title": "Create salary adjustment plan",
+      "description": "With a {{gpg}}% deviation, we recommend a structured plan for gradual alignment. Budget for corrections accordingly.",
+      "timeframe": "1-3 months"
+    },
+    "communication": {
+      "title": "Prepare transparency communication",
+      "description": "Prepare a communication for affected employees explaining the status and planned measures.",
+      "timeframe": "2-4 weeks"
+    },
+    "monitoring": {
+      "title": "Set up monitoring",
+      "description": "Establish quarterly monitoring of this comparison group to track progress.",
+      "timeframe": "Ongoing"
+    }
+  }
+}

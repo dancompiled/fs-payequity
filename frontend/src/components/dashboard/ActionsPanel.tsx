@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -25,53 +26,55 @@ interface RecommendedAction {
   timeframe: string;
 }
 
-const getActionsForGroup = (group: CriticalGroup): RecommendedAction[] => {
+type TFunction = (key: string, options?: Record<string, unknown>) => string;
+
+const getActionsForGroup = (group: CriticalGroup, t: TFunction): RecommendedAction[] => {
   const baseActions: RecommendedAction[] = [
     {
       id: 'analysis-1',
-      title: 'Ursachenanalyse durchführen',
-      description: `Analysieren Sie die Vergütungsstrukturen der ${group.employees} Mitarbeiter in ${group.jobFamily} - ${group.jobLevel}. Identifizieren Sie Faktoren wie Betriebszugehörigkeit, Qualifikationen und Leistungsbeurteilungen.`,
+      title: t('actions.rootCause.title'),
+      description: t('actions.rootCause.description', { count: group.employees, family: group.jobFamily, level: group.jobLevel }),
       priority: 'high',
       category: 'analysis',
-      timeframe: '2-4 Wochen',
+      timeframe: t('actions.rootCause.timeframe'),
     },
     {
       id: 'analysis-2',
-      title: 'Gemeinsame Entgeltbewertung (Art. 10)',
-      description: 'Führen Sie gemeinsam mit der Arbeitnehmervertretung eine Entgeltbewertung durch, um objektive Gründe für die Abweichung zu identifizieren oder auszuschließen.',
+      title: t('actions.jointAssessment.title'),
+      description: t('actions.jointAssessment.description'),
       priority: 'high',
       category: 'analysis',
-      timeframe: '4-6 Wochen',
+      timeframe: t('actions.jointAssessment.timeframe'),
     },
   ];
 
   if (group.gpg > 7) {
     baseActions.push({
       id: 'policy-1',
-      title: 'Gehaltsanpassungsplan erstellen',
-      description: `Bei ${group.gpg.toFixed(1)}% Abweichung empfehlen wir einen strukturierten Plan zur schrittweisen Angleichung. Budget für Korrekturen einplanen.`,
+      title: t('actions.salaryAdjustment.title'),
+      description: t('actions.salaryAdjustment.description', { gpg: group.gpg.toFixed(1) }),
       priority: 'high',
       category: 'policy',
-      timeframe: '1-3 Monate',
+      timeframe: t('actions.salaryAdjustment.timeframe'),
     });
   }
 
   baseActions.push(
     {
       id: 'communication-1',
-      title: 'Transparenz-Kommunikation vorbereiten',
-      description: 'Bereiten Sie eine Kommunikation für betroffene Mitarbeiter vor, die den Status und geplante Maßnahmen erklärt.',
+      title: t('actions.communication.title'),
+      description: t('actions.communication.description'),
       priority: 'medium',
       category: 'communication',
-      timeframe: '2-4 Wochen',
+      timeframe: t('actions.communication.timeframe'),
     },
     {
       id: 'monitoring-1',
-      title: 'Monitoring einrichten',
-      description: 'Etablieren Sie ein vierteljährliches Monitoring dieser Vergleichsgruppe, um Fortschritte zu verfolgen.',
+      title: t('actions.monitoring.title'),
+      description: t('actions.monitoring.description'),
       priority: 'medium',
       category: 'monitoring',
-      timeframe: 'Fortlaufend',
+      timeframe: t('actions.monitoring.timeframe'),
     }
   );
 
@@ -84,12 +87,6 @@ const priorityColors = {
   low: 'bg-muted text-muted-foreground',
 };
 
-const priorityLabels = {
-  high: 'Hoch',
-  medium: 'Mittel',
-  low: 'Niedrig',
-};
-
 const categoryIcons = {
   analysis: TrendingDown,
   policy: FileText,
@@ -98,15 +95,17 @@ const categoryIcons = {
 };
 
 export function ActionsPanel({ criticalGroups }: ActionsPanelProps) {
+  const { t } = useTranslation('dashboard');
+
   if (criticalGroups.length === 0) {
     return (
       <Card className="card-shadow border-success/30 bg-success/5">
         <CardContent className="flex items-center gap-4 p-6">
           <CheckCircle2 className="h-10 w-10 text-success" />
           <div>
-            <h3 className="font-semibold text-foreground">Keine kritischen Abweichungen</h3>
+            <h3 className="font-semibold text-foreground">{t('actions.noCritical')}</h3>
             <p className="text-sm text-muted-foreground">
-              Alle Vergleichsgruppen liegen unter dem 5%-Schwellenwert. Weiterhin regelmäßig monitoren.
+              {t('actions.noCriticalDesc')}
             </p>
           </div>
         </CardContent>
@@ -119,16 +118,16 @@ export function ActionsPanel({ criticalGroups }: ActionsPanelProps) {
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <Lightbulb className="h-5 w-5 text-warning" />
-          Empfohlene Maßnahmen
+          {t('actions.title')}
         </CardTitle>
         <CardDescription>
-          Aktionen gemäß Art. 10 der EU Pay Transparency Directive für Gruppen mit GPG &gt;5%
+          {t('actions.description')}
         </CardDescription>
       </CardHeader>
       <CardContent>
         <Accordion type="multiple" className="w-full">
           {criticalGroups.map((group, groupIndex) => {
-            const actions = getActionsForGroup(group);
+            const actions = getActionsForGroup(group, t as TFunction);
             return (
               <AccordionItem key={groupIndex} value={`group-${groupIndex}`}>
                 <AccordionTrigger className="hover:no-underline">
@@ -141,7 +140,7 @@ export function ActionsPanel({ criticalGroups }: ActionsPanelProps) {
                           GPG: {group.gpg > 0 ? '+' : ''}{group.gpg.toFixed(1)}%
                         </Badge>
                         <span className="text-xs text-muted-foreground">
-                          {group.employees} Mitarbeiter
+                          {t('alerts.employees', { count: group.employees })}
                         </span>
                       </div>
                     </div>
@@ -166,7 +165,7 @@ export function ActionsPanel({ criticalGroups }: ActionsPanelProps) {
                                 </p>
                                 <div className="flex items-center gap-2 mt-2">
                                   <Badge className={priorityColors[action.priority]} variant="secondary">
-                                    Priorität: {priorityLabels[action.priority]}
+                                    {t('actions.priority', { level: t(`actions.priority${action.priority.charAt(0).toUpperCase() + action.priority.slice(1)}`) })}
                                   </Badge>
                                   <span className="text-xs text-muted-foreground flex items-center gap-1">
                                     <Clock className="h-3 w-3" />
@@ -181,7 +180,7 @@ export function ActionsPanel({ criticalGroups }: ActionsPanelProps) {
                     })}
                     <div className="pt-2">
                       <Button variant="outline" size="sm" className="w-full">
-                        Maßnahmenplan als PDF exportieren
+                        {t('actions.exportPdf')}
                       </Button>
                     </div>
                   </div>

@@ -1,10 +1,12 @@
+import { useTranslation } from 'react-i18next';
+import { useFormatting } from '@/hooks/useFormatting';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import { 
-  CriteriaDimension, DimensionEvaluation, defaultCriteriaDimensions, dimensionColors 
+import {
+  CriteriaDimension, DimensionEvaluation, defaultCriteriaDimensions, dimensionColors
 } from '@/types/criteria';
 import { Brain, Dumbbell, Shield, Factory, Target, CheckCircle2, AlertCircle, Info } from 'lucide-react';
 
@@ -104,6 +106,8 @@ const DimensionIcon = ({ dimensionId, className }: { dimensionId: string; classN
 };
 
 export function RequirementsProfileCard({ jobFamily, jobLevel }: RequirementsProfileCardProps) {
+  const { t } = useTranslation(['jobArchitecture', 'common']);
+  const { formatNumber } = useFormatting();
   const criteriaDimensions = defaultCriteriaDimensions;
   const profile = mockProfilesData[jobFamily]?.[jobLevel];
   
@@ -113,15 +117,15 @@ export function RequirementsProfileCard({ jobFamily, jobLevel }: RequirementsPro
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Target className="h-5 w-5" />
-            Anforderungsprofil
+            {t('profiles.requirementsProfile')}
           </CardTitle>
           <CardDescription>{jobFamily} - {jobLevel}</CardDescription>
         </CardHeader>
         <CardContent>
           <div className="flex flex-col items-center justify-center py-8 text-center text-muted-foreground">
             <AlertCircle className="h-12 w-12 mb-3 text-warning" />
-            <p className="font-medium">Kein Anforderungsprofil definiert</p>
-            <p className="text-sm mt-1">Für diese Position wurde noch kein Profil erstellt.</p>
+            <p className="font-medium">{t('profiles.noProfile')}</p>
+            <p className="text-sm mt-1">{t('profiles.noProfileHint')}</p>
           </div>
         </CardContent>
       </Card>
@@ -143,7 +147,7 @@ export function RequirementsProfileCard({ jobFamily, jobLevel }: RequirementsPro
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <Target className="h-5 w-5" />
-          Anforderungsprofil
+          {t('profiles.requirementsProfile')}
         </CardTitle>
         <CardDescription>
           {jobFamily} - {jobLevel}
@@ -168,7 +172,7 @@ export function RequirementsProfileCard({ jobFamily, jobLevel }: RequirementsPro
                   <div className="flex items-center justify-between mb-1">
                     <span className="text-sm font-medium truncate">{dim.name}</span>
                     <Badge variant="outline" className={`${colors.bg} ${colors.text} border-0 text-xs ml-2 shrink-0`}>
-                      {avgScore.toFixed(1)}/5
+                      {formatNumber(avgScore, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}/5
                     </Badge>
                   </div>
                   <Progress value={avgScore * 20} className="h-2" />
@@ -195,7 +199,7 @@ export function RequirementsProfileCard({ jobFamily, jobLevel }: RequirementsPro
                     </div>
                     <span className="text-sm">{dim.name}</span>
                     <Badge variant="secondary" className="text-xs ml-1">
-                      {dimEval.subCriteriaEvaluations.length} Kriterien
+                      {t('criteria.subCriteriaCount', { count: dimEval.subCriteriaEvaluations.length })}
                     </Badge>
                   </div>
                 </AccordionTrigger>
@@ -221,7 +225,7 @@ export function RequirementsProfileCard({ jobFamily, jobLevel }: RequirementsPro
                                       variant={sc.isLegal ? "secondary" : "outline"} 
                                       className="text-xs shrink-0"
                                     >
-                                      {sc.isLegal ? 'Gesetzlich' : 'Optional'}
+                                      {sc.isLegal ? t('common:legal') : t('common:optional')}
                                     </Badge>
                                   </div>
                                   <p className="text-xs text-muted-foreground mt-0.5">{sc.description}</p>
@@ -240,7 +244,7 @@ export function RequirementsProfileCard({ jobFamily, jobLevel }: RequirementsPro
                                         <p className="text-xs text-muted-foreground">{levelInfo.description}</p>
                                       </div>
                                     ) : (
-                                      <p>Stufe {scEval.value}</p>
+                                      <p>{t('profiles.level', { level: scEval.value })}</p>
                                     )}
                                   </TooltipContent>
                                 </Tooltip>
@@ -260,7 +264,7 @@ export function RequirementsProfileCard({ jobFamily, jobLevel }: RequirementsPro
                                       />
                                     </TooltipTrigger>
                                     <TooltipContent>
-                                      {getLevelInfo(dim.id, level)?.title || `Stufe ${level}`}
+                                      {getLevelInfo(dim.id, level)?.title || t('profiles.level', { level })}
                                     </TooltipContent>
                                   </Tooltip>
                                 ))}
@@ -288,8 +292,7 @@ export function RequirementsProfileCard({ jobFamily, jobLevel }: RequirementsPro
         <div className="rounded-lg bg-muted/50 border p-3 flex items-start gap-2">
           <Info className="h-4 w-4 text-muted-foreground shrink-0 mt-0.5" />
           <p className="text-xs text-muted-foreground">
-            Die Kriterien basieren auf der EU-Entgelttransparenzrichtlinie und umfassen die vier gesetzlich 
-            vorgeschriebenen Dimensionen: Kenntnisse, Belastung, Verantwortung und Arbeitsbedingungen.
+            {t('profiles.infoText')}
           </p>
         </div>
       </CardContent>

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { WizardStep } from '@/types/payequity';
@@ -14,9 +15,11 @@ export function StepNavigation({
   currentStep,
   onBack,
   onNext,
-  nextLabel = 'Weiter',
+  nextLabel,
   isNextDisabled = false,
 }: StepNavigationProps) {
+  const { t } = useTranslation('wizard');
+
   return (
     <div className="flex items-center justify-between border-t border-border bg-card px-6 py-4">
       <Button
@@ -26,13 +29,13 @@ export function StepNavigation({
         className="gap-2"
       >
         <ChevronLeft className="h-4 w-4" />
-        Zurück
+        {t('navigation.back')}
       </Button>
       <div className="text-sm text-muted-foreground">
-        Schritt {currentStep + 1} von 5
+        {t('navigation.stepOf', { current: currentStep + 1, total: 5 })}
       </div>
       <Button onClick={onNext} disabled={isNextDisabled} className="gap-2">
-        {nextLabel}
+        {nextLabel ?? t('navigation.next')}
         <ChevronRight className="h-4 w-4" />
       </Button>
     </div>

@@ -1,4 +1,5 @@
 import { useState, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -35,6 +36,7 @@ E001;Max Mustermann;männlich;Senior Developer;Engineering;Senior;IT;Thomas Fisc
 E002;Anna Schmidt;weiblich;Developer;Engineering;Mid-Level;IT;Max Mustermann;55000;2000;6000;1500;58000;2021-06-01`;
 
 export function CsvUploadDialog({ onImport, existingEmployeeCount }: CsvUploadDialogProps) {
+  const { t } = useTranslation(['employees', 'common']);
   const [isOpen, setIsOpen] = useState(false);
   const [parsedData, setParsedData] = useState<Employee[]>([]);
   const [errors, setErrors] = useState<string[]>([]);
@@ -48,7 +50,7 @@ export function CsvUploadDialog({ onImport, existingEmployeeCount }: CsvUploadDi
     link.download = 'mitarbeiter_vorlage.csv';
     link.click();
     URL.revokeObjectURL(link.href);
-    toast.success('CSV-Vorlage heruntergeladen');
+    toast.success(t('csvDialog.templateDownloaded'));
   };
 
   const parseGender = (value: string): string => {
@@ -65,7 +67,7 @@ export function CsvUploadDialog({ onImport, existingEmployeeCount }: CsvUploadDi
     const employees: Employee[] = [];
 
     if (lines.length < 2) {
-      errors.push('CSV-Datei enthält keine Daten (nur Header oder leer)');
+      errors.push(t('csvDialog.noDataError'));
       return { employees, errors };
     }
 
@@ -121,13 +123,13 @@ export function CsvUploadDialog({ onImport, existingEmployeeCount }: CsvUploadDi
         };
 
         if (!employee.name) {
-          errors.push(`Zeile ${i + 1}: Name fehlt`);
+          errors.push(t('csvDialog.nameMissing', { line: i + 1 }));
           continue;
         }
 
         employees.push(employee);
       } catch (e) {
-        errors.push(`Zeile ${i + 1}: Parsing-Fehler`);
+        errors.push(t('csvDialog.parseError', { line: i + 1 }));
       }
     }
 
@@ -152,12 +154,12 @@ export function CsvUploadDialog({ onImport, existingEmployeeCount }: CsvUploadDi
 
   const handleImport = () => {
     if (parsedData.length === 0) {
-      toast.error('Keine Mitarbeiter zum Importieren');
+      toast.error(t('csvDialog.noEmployeesToImport'));
       return;
     }
-    
+
     onImport(parsedData);
-    toast.success(`${parsedData.length} Mitarbeiter erfolgreich importiert`);
+    toast.success(t('csvDialog.importSuccess', { count: parsedData.length }));
     setIsOpen(false);
     setParsedData([]);
     setErrors([]);
@@ -183,9 +185,9 @@ export function CsvUploadDialog({ onImport, existingEmployeeCount }: CsvUploadDi
       </DialogTrigger>
       <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Mitarbeiter per CSV importieren</DialogTitle>
+          <DialogTitle>{t('csvDialog.title')}</DialogTitle>
           <DialogDescription>
-            Laden Sie eine CSV-Datei hoch, um mehrere Mitarbeiter gleichzeitig zu importieren.
+            {t('csvDialog.description')}
           </DialogDescription>
         </DialogHeader>
 
@@ -195,15 +197,15 @@ export function CsvUploadDialog({ onImport, existingEmployeeCount }: CsvUploadDi
             <div className="flex items-center gap-3">
               <FileText className="h-8 w-8 text-muted-foreground" />
               <div>
-                <p className="font-medium">CSV-Vorlage</p>
+                <p className="font-medium">{t('csvDialog.template')}</p>
                 <p className="text-sm text-muted-foreground">
-                  Laden Sie die Vorlage herunter und füllen Sie Ihre Mitarbeiterdaten ein
+                  {t('csvDialog.templateDesc')}
                 </p>
               </div>
             </div>
             <Button variant="outline" onClick={downloadTemplate}>
               <Download className="mr-2 h-4 w-4" />
-              Vorlage herunterladen
+              {t('csvDialog.downloadTemplate')}
             </Button>
           </div>
 
@@ -215,10 +217,10 @@ export function CsvUploadDialog({ onImport, existingEmployeeCount }: CsvUploadDi
             >
               <Upload className="h-10 w-10 text-muted-foreground mb-2" />
               <p className="font-medium">
-                {fileName || 'CSV-Datei hochladen'}
+                {fileName || t('csvDialog.uploadFile')}
               </p>
               <p className="text-sm text-muted-foreground">
-                Klicken oder Datei hierher ziehen
+                {t('csvDialog.dropHint')}
               </p>
               <input
                 ref={fileInputRef}
@@ -235,12 +237,12 @@ export function CsvUploadDialog({ onImport, existingEmployeeCount }: CsvUploadDi
             <Alert variant="destructive">
               <AlertTriangle className="h-4 w-4" />
               <AlertDescription>
-                <p className="font-medium mb-2">{errors.length} Fehler gefunden:</p>
+                <p className="font-medium mb-2">{t('csvDialog.errorsFound', { count: errors.length })}</p>
                 <ul className="list-disc list-inside text-sm">
                   {errors.slice(0, 5).map((err, i) => (
                     <li key={i}>{err}</li>
                   ))}
-                  {errors.length > 5 && <li>...und {errors.length - 5} weitere</li>}
+                  {errors.length > 5 && <li>{t('csvDialog.andMore', { count: errors.length - 5 })}</li>}
                 </ul>
               </AlertDescription>
             </Alert>
@@ -252,11 +254,11 @@ export function CsvUploadDialog({ onImport, existingEmployeeCount }: CsvUploadDi
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <CheckCircle className="h-5 w-5 text-success" />
-                  <span className="font-medium">{parsedData.length} Mitarbeiter erkannt</span>
+                  <span className="font-medium">{t('csvDialog.recognized', { count: parsedData.length })}</span>
                 </div>
                 <Button variant="ghost" size="sm" onClick={resetDialog}>
                   <X className="h-4 w-4 mr-1" />
-                  Zurücksetzen
+                  {t('csvDialog.reset')}
                 </Button>
               </div>
               
@@ -265,11 +267,11 @@ export function CsvUploadDialog({ onImport, existingEmployeeCount }: CsvUploadDi
                   <TableHeader>
                     <TableRow>
                       <TableHead>ID</TableHead>
-                      <TableHead>Name</TableHead>
-                      <TableHead>Geschlecht</TableHead>
-                      <TableHead>Position</TableHead>
-                      <TableHead>Job Family</TableHead>
-                      <TableHead className="text-right">Grundgehalt</TableHead>
+                      <TableHead>{t('csvDialog.previewName')}</TableHead>
+                      <TableHead>{t('genderFilter')}</TableHead>
+                      <TableHead>{t('table.position')}</TableHead>
+                      <TableHead>{t('table.jobFamily')}</TableHead>
+                      <TableHead className="text-right">{t('csvDialog.previewBaseSalary')}</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -293,7 +295,7 @@ export function CsvUploadDialog({ onImport, existingEmployeeCount }: CsvUploadDi
                 </Table>
                 {parsedData.length > 10 && (
                   <div className="p-2 text-center text-sm text-muted-foreground border-t">
-                    ...und {parsedData.length - 10} weitere Mitarbeiter
+                    {t('csvDialog.andMoreEmployees', { count: parsedData.length - 10 })}
                   </div>
                 )}
               </div>
@@ -303,14 +305,14 @@ export function CsvUploadDialog({ onImport, existingEmployeeCount }: CsvUploadDi
 
         <DialogFooter>
           <Button variant="outline" onClick={() => setIsOpen(false)}>
-            Abbrechen
+            {t('common:actions.cancel')}
           </Button>
-          <Button 
-            onClick={handleImport} 
+          <Button
+            onClick={handleImport}
             disabled={parsedData.length === 0}
           >
             <Upload className="mr-2 h-4 w-4" />
-            {parsedData.length} Mitarbeiter importieren
+            {t('csvDialog.importButton', { count: parsedData.length })}
           </Button>
         </DialogFooter>
       </DialogContent>

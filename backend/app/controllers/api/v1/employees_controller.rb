@@ -46,7 +46,7 @@ module Api
 
       def import_csv
         unless params[:file].present?
-          return render json: { error: "No file provided" }, status: :unprocessable_entity
+          return render json: { error: I18n.t('errors.no_file_provided') }, status: :unprocessable_entity
         end
 
         result = CsvImporterService.new(params[:file], current_user).call

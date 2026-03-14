@@ -1,0 +1,9 @@
+.git
+backend/db/*.sqlite3
+backend/tmp
+backend/log
+backend/storage
+frontend/node_modules
+frontend/dist
+*.md
+.claude
